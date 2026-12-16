@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CoachProfileCard } from "@/components/coaches/coach-profile-card";
+import { PasswordChangeForm } from "@/components/profile/password-change-form";
 import { PlayerStatsCard } from "@/components/profile/player-stats-card";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { isSignedIn } from "@/lib/session";
@@ -23,6 +24,7 @@ export default async function ProfilePage() {
         <ProfileForm />
         <div className="stack-xl">
           <PlayerStatsCard />
+          <PasswordChangeForm />
           <CoachProfileCard />
         </div>
       </div>

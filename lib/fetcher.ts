@@ -21,9 +21,9 @@ export async function apiFetcher<T>(url: string): Promise<T> {
 
 type MutationMethod = "POST" | "PUT" | "PATCH" | "DELETE";
 
-export async function apiMutate<T>(path: string, body?: unknown, method: MutationMethod = "POST"): Promise<T> {
+export async function apiMutate<T>(path: string, body?: unknown, method: MutationMethod = "POST", basePath = proxyPath("")): Promise<T> {
   const hasBody = body !== undefined;
-  const response = await fetch(proxyPath(path), {
+  const response = await fetch(`${basePath}${path}`, {
     method,
     headers: hasBody
       ? { Accept: "application/json", "Content-Type": "application/json" }

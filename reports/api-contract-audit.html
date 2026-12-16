@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Contract &amp; Compatibility Audit — fixehFrontend vs PadelClub</title>
+<style>
+  :root{
+    --ink:#12151c; --muted:#566070; --line:#dfe4ec; --bg:#ffffff; --soft:#f5f7fa;
+    --high:#b42318; --high-bg:#fef3f2; --high-line:#fecdca;
+    --med:#b54708; --med-bg:#fffaeb; --med-line:#fedf89;
+    --low:#175cd3; --low-bg:#eff8ff; --low-line:#b2ddff;
+    --ok:#067647; --ok-bg:#ecfdf3; --ok-line:#abefc6;
+    --accent:#12304d; --accent-2:#1f5f8b;
+  }
+  *{box-sizing:border-box}
+  html{background:#eef1f5}
+  body{
+    margin:0; color:var(--ink); background:#eef1f5;
+    font:15px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{
+    max-width:860px; margin:28px auto; background:var(--bg);
+    padding:52px 58px 60px; border:1px solid #d8dde5; border-radius:6px;
+    box-shadow:0 12px 36px rgba(18,21,28,.08);
+  }
+  header{border-bottom:2px solid var(--accent); padding-bottom:22px; margin-bottom:26px}
+  .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--accent-2); margin:0 0 10px}
+  h1{font-size:30px; line-height:1.18; margin:0 0 12px; letter-spacing:-.02em; font-weight:800; color:var(--accent)}
+  .sub{font-size:15px; color:var(--muted); margin:0}
+  .meta{
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px;
+    margin-top:20px; padding:14px 16px; background:var(--soft); border:1px solid var(--line); border-radius:5px;
+    font-size:13px;
+  }
+  .meta div{min-width:0; overflow-wrap:anywhere}
+  .meta strong{color:var(--ink)}
+  .meta code, code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em; background:#eef2f7; padding:1px 5px; border-radius:3px; color:#1d3448; overflow-wrap:anywhere}
+  .verdict{
+    margin:22px 0 4px; padding:16px 18px; border-left:4px solid var(--accent-2);
+    background:#f2f7fb; border-radius:0 5px 5px 0; font-size:14px;
+  }
+  .verdict p{margin:0}
+  h2{
+    font-size:20px; margin:34px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line);
+    color:var(--accent); letter-spacing:-.01em;
+  }
+  h2 .count{font-size:12px; color:var(--muted); font-weight:600; margin-left:8px; letter-spacing:.04em; text-transform:uppercase}
+  h3{font-size:15px; margin:22px 0 8px}
+  p{margin:0 0 10px}
+  ul,ol{margin:6px 0 12px; padding-left:20px}
+  li{margin:5px 0}
+  li::marker{color:var(--accent-2)}
+  .finding{
+    border:1px solid var(--line); border-radius:6px; padding:15px 17px; margin:12px 0;
+    break-inside:avoid; page-break-inside:avoid; background:#fff;
+  }
+  .finding.high{border-left:4px solid var(--high)}
+  .finding.med{border-left:4px solid var(--med)}
+  .finding.low{border-left:4px solid var(--low)}
+  .finding h3{margin:0 0 7px; font-size:15px; line-height:1.35}
+  .finding p{margin:0 0 7px}
+  .finding p:last-child{margin-bottom:0}
+  .badge{
+    display:inline-block; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    padding:2px 7px; border-radius:3px; vertical-align:1px; margin-right:7px;
+  }
+  .badge.high{color:var(--high); background:var(--high-bg); border:1px solid var(--high-line)}
+  .badge.med{color:var(--med); background:var(--med-bg); border:1px solid var(--med-line)}
+  .badge.low{color:var(--low); background:var(--low-bg); border:1px solid var(--low-line)}
+  .badge.ok{color:var(--ok); background:var(--ok-bg); border:1px solid var(--ok-line)}
+  table{width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:13px; break-inside:auto}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; overflow-wrap:anywhere}
+  th{background:#f1f5f9; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#334155}
+  tr{break-inside:avoid; page-break-inside:avoid}
+  .oklist{columns:2; column-gap:26px; font-size:13px}
+  .oklist li{break-inside:avoid; margin:4px 0}
+  .note{font-size:13px; color:var(--muted)}
+  .decision{
+    margin-top:26px; padding:16px 18px; border:1px solid #cdd7e3; background:var(--soft); border-radius:6px;
+    break-inside:avoid; page-break-inside:avoid;
+  }
+  .decision h3{margin:0 0 8px}
+  footer{margin-top:34px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:12px}
+  @page{size:A4; margin:16mm 15mm}
+  @media print{
+    html,body{background:#fff}
+    .sheet{max-width:none; margin:0; padding:0; border:0; box-shadow:none; border-radius:0}
+    h2{break-after:avoid}
+    .finding,.decision,table{break-inside:avoid; page-break-inside:avoid}
+    .page-break{page-break-before:always; break-before:page}
+    a{color:inherit; text-decoration:none}
+  }
+  @media (max-width:700px){
+    .sheet{padding:28px 20px; margin:0; border:0; border-radius:0}
+    .meta,.oklist{grid-template-columns:1fr; columns:1}
+    h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <p class="eyebrow">API Contract &amp; Compatibility Audit</p>
+    <h1>fixehFrontend vs. PadelClub ASP.NET Core API</h1>
+    <p class="sub">Route, verb, DTO, auth, and allowlist comparison. Read-only findings, grouped by impact.</p>
+    <div class="meta">
+      <div><strong>Frontend:</strong> fixehFrontend (Next.js BFF + client), local repository</div>
+      <div><strong>Backend:</strong> github.com/ArvinAlishah/PadelClub @ <code>2b18b57</code></div>
+      <div><strong>Backend clone:</strong> <code>/tmp/padelclub-backend</code></div>
+      <div><strong>Audit date:</strong> 2026-12-16</div>
+      <div><strong>Workspace state:</strong> no frontend files changed; only pre-existing <code>next-env.d.ts</code> modification in <code>git status</code></div>
+      <div><strong>Scope:</strong> all backend controllers, routes, verbs, DTOs, query parameters, status codes, auth endpoints; frontend BFF routes, proxy, hooks, server fetches, TypeScript interfaces</div>
+    </div>
+  </header>
+
+  <div class="verdict">
+    <p><strong>Summary.</strong> Core CRUD and transactional flows are largely aligned (auth login/roles, clubs, courts, bookings, listings, products, orders, wallet, friends, matches, tournaments, rental-owner dashboard). The highest-risk conflicts are three hard route/verb gaps in active UI flows — missing upload endpoint, missing <code>logout-all</code>, and <code>rental-owner/me</code> using POST instead of PUT — plus several entire backend feature areas absent from the repository (notifications, coaches, feedback, home slides, club extras, match results, and most admin console endpoints).</p>
+  </div>
+
+  <section>
+    <h2>High impact <span class="count">6 findings</span></h2>
+
+    <div class="finding high">
+      <h3><span class="badge high">High</span> <code>auth/logout-all</code> does not exist in the backend</h3>
+      <p><code>app/api/auth/logout/route.ts</code> forwards to <code>auth/logout-all</code>, but <code>AuthController</code> exposes only <code>register</code>, <code>login</code>, <code>select-role</code>, <code>GET roles</code>, <code>switch-role</code>, and <code>change-password</code>. Logout clears the local cookie while the upstream call returns 404, so the JWT remains valid until expiry and <code>TokenVersion</code> is never incremented.</p>
+    </div>
+
+    <div class="finding high">
+      <h3><span class="badge high">High</span> No upload endpoints in the backend</h3>
+      <p><code>components/ui/image-uploader.tsx:29</code> calls <code>POST /api/upload/{kind}</code>; <code>app/api/upload/[kind]/route.ts</code> forwards to <code>POST api/uploads/{kind}</code> and expects a JSON body containing <code>{ url }</code>. The backend has no <code>UploadsController</code>; it only serves static <code>/uploads</code> (<code>Program.cs:239</code>) and accepts <code>IFormFile</code> images inside <code>auth/register</code>. Avatar, club, court, listing, product, and slide uploads all fail.</p>
+    </div>
+
+    <div class="finding high">
+      <h3><span class="badge high">High</span> <code>rental-owner/me</code> HTTP verb mismatch</h3>
+      <p><code>components/panel/owner-profile-form.tsx:37</code> calls <code>apiMutate("rental-owner/me", …)</code> with the default <strong>POST</strong>; <code>RentalOwnerController.cs:18</code> requires <strong>PUT</strong> (<code>[HttpPut("me")]</code>). Saving the owner profile returns 405.</p>
+    </div>
+
+    <div class="finding high">
+      <h3><span class="badge high">High</span> Match result and player stats endpoints are missing</h3>
+      <p><code>components/matches/match-result-panel.tsx:43,84,99</code> uses <code>GET/PUT/DELETE matches/{id}/result</code>, sending and expecting <code>{ teamA, teamB, sets }</code>. <code>MatchesController</code> has no result actions and <code>MatchDetailDto</code> has no result fields. <code>components/profile/player-stats-card.tsx:12</code> calls <code>profile/stats</code>, which has no backend route.</p>
+    </div>
+
+    <div class="finding high">
+      <h3><span class="badge high">High</span> Frontend endpoint families with no backend controller or action</h3>
+      <ul>
+        <li><strong>Notifications:</strong> <code>notifications</code>, <code>notifications/unread-count</code>, <code>notifications/{id}/read</code>, <code>notifications/read-all</code>, <code>notifications/preferences</code> — backend has a Notifier service but no controller.</li>
+        <li><strong>Coaches:</strong> <code>coaches</code>, <code>coaches/me</code>, slots, reviews, enroll, students, <code>admin/coaches</code>.</li>
+        <li><strong>Feedback:</strong> <code>feedback</code>, <code>feedback/me</code>, <code>admin/feedback/{id}/resolve</code>.</li>
+        <li><strong>Home slides:</strong> <code>home/slides</code> (<code>app/page.tsx:65</code>) and <code>admin/home-slides</code> CRUD (<code>components/admin/panel/slides-view.tsx:57</code>).</li>
+        <li><strong>Club extras:</strong> <code>clubs/{id}/extras</code> CRUD and order extras (<code>components/panel/extras-manager.tsx</code>); backend has no Extra model/controller, only <code>BookingExtraDto</code> in booking responses.</li>
+        <li><strong>Admin console:</strong> <code>admin/dashboard</code>, <code>admin/clubs</code>, <code>admin/clubs/{id}/courts</code>, <code>admin/bookings</code>, <code>admin/matches</code>, <code>admin/matches/{id}/result/void</code>, <code>admin/matches/{id}/result/restore</code>, <code>admin/audit</code>, <code>admin/ai/*</code>, <code>admin/external-sources/*</code>, and <code>GET admin/users/{id}</code> (<code>components/admin/panel/users-view.tsx:20</code>). Backend provides only admin users list/mutations, rental-owner administration, and club approve/reject/suspend; <code>admin/rental-owners/*</code> and featured endpoints do exist.</li>
+      </ul>
+    </div>
+
+    <div class="finding high">
+      <h3><span class="badge high">High</span> Proxy auth allowlist vs. real backend auth routes</h3>
+      <p><code>GET auth/roles</code> in <code>app/api/proxy/[...path]/route.ts</code> matches <code>AuthController.cs:313</code>, which returns <code>{ currentRole, roles }</code> as expected by <code>lib/session-roles.ts</code>. However, the <code>auth/me</code> allowlist entry has <strong>no backend route</strong> anywhere; remove it from the proxy allowlist or add the endpoint to the backend. Backend <code>POST auth/change-password</code> exists but is not exposed through the proxy or a dedicated BFF route, and no frontend UI currently calls it.</p>
+    </div>
+  </section>
+
+  <section class="page-break">
+    <h2>Medium impact <span class="count">3 findings</span></h2>
+
+    <div class="finding med">
+      <h3><span class="badge med">Medium</span> Profile PUT silently drops two fields</h3>
+      <p><code>components/profile/profile-form.tsx:67-68</code> sends <code>dominantHand</code> and <code>preferredSide</code>. Backend <code>ProfileUpdateDto</code> (<code>Dtos/Profile/ProfileDtos.cs</code>) defines neither; ASP.NET Core ignores unknown properties, so saves succeed but the values are discarded. <code>ProfileDto</code> never returns them either, so the fields declared in <code>lib/profile.ts:16-17</code> are always null after reload.</p>
+    </div>
+
+    <div class="finding med">
+      <h3><span class="badge med">Medium</span> Admin user deactivate/activate reason is discarded</h3>
+      <p><code>components/admin/panel/users-view.tsx:64-65</code> posts <code>{ reason }</code> to <code>admin/users/{id}/deactivate|activate</code>; the backend actions take no body and ignore the reason, so no audit record is written. Path and verb match.</p>
+    </div>
+
+    <div class="finding med">
+      <h3><span class="badge med">Medium</span> Admin user detail route is missing</h3>
+      <p><code>GET admin/users/{id}</code> is called by the user-detail panel (<code>AdminUserOverview</code>) but is absent from <code>AdminUsersController</code>. The users list, role add/remove, and activate/deactivate endpoints match.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Low impact &amp; confirmed compatible</h2>
+
+    <div class="finding low">
+      <h3><span class="badge low">Low</span> Serialization, pagination, and error envelopes</h3>
+      <ul>
+        <li>Backend JSON uses default camelCase and numeric enum serialization, matching the frontend TypeScript models.</li>
+        <li>Error responses use <code>{ title, code, … }</code>, matching <code>lib/errors.ts</code>.</li>
+        <li>Pagination matches: backend <code>PagedResult&lt;T&gt;(Items, Total, Page, PageSize)</code> corresponds to frontend <code>Paged&lt;T&gt;</code> (<code>{ items, total, page, pageSize }</code>).</li>
+        <li><code>auth/me</code> is currently unused by frontend code, so removing it from the proxy allowlist is low-risk unless the backend adds the endpoint.</li>
+      </ul>
+    </div>
+
+    <h3>Verified compatible route and payload contracts</h3>
+    <ul class="oklist">
+      <li>Auth: register, login, select-role, switch-role, roles (<code>{ currentRole, roles }</code>)</li>
+      <li>Bookings: create, mine, detail, pay, cancel, club bookings</li>
+      <li>Clubs: list, detail, create, update, delete, submit, approve, reject, suspend</li>
+      <li>Courts: CRUD under clubs</li>
+      <li>Storefront, home, locations, products</li>
+      <li>Orders: create, pay (<code>status: "Paid" | "RedirectToGateway"</code>), cancel</li>
+      <li>Wallet: topup, withdrawals, ledger</li>
+      <li>Friends: list, requests, blocks</li>
+      <li>Matches: list, detail, create, join, leave, invites, shares, ratings, pay</li>
+      <li>Tournaments and <code>manage/tournaments</code> (create returns <code>int</code>)</li>
+      <li>Rental-owner apply and dashboard</li>
+      <li>Listings: CRUD, submit, review-queue, approve/reject, revisions</li>
+      <li>Admin users: list, roles, activate/deactivate</li>
+      <li>Admin rental-owners: list, approve, revoke</li>
+      <li>Admin featured</li>
+    </ul>
+  </section>
+
+  <div class="decision">
+    <h3>Open item for your decision</h3>
+    <p>Choose whether fixes should be validated-and-applied on the backend side (missing controllers/routes like uploads, logout-all, match results, extras, notifications, coaches, feedback, home slides, admin endpoints, and profile fields) or on the frontend side (e.g., remove dead calls, remove <code>auth/me</code> from allowlist, stop sending <code>dominantHand</code>/<code>preferredSide</code>) before any files are modified.</p>
+  </div>
+
+  <footer>
+    Read-only audit. Backend inspected from <code>/tmp/padelclub-backend</code> at commit <code>2b18b57</code>; no automated tests were added or run because no code was modified.
+  </footer>
+</main>
+</body>
+</html>

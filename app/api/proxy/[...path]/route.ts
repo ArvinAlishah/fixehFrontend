@@ -5,7 +5,7 @@ import { clearSessionCookie, getSessionToken } from "@/lib/session";
 
 // فهرست مجاز صریح برای auth/* از سمت مرورگر: فقط مسیرهای خواندنی.
 // ورود، ثبت‌نام، تغییر نقش، تغییر رمز و خروج فقط از مسیرهای اختصاصی BFF انجام می‌شوند تا توکن هرگز به مرورگر نرسد.
-const ALLOWED_AUTH_ROUTES = new Set(["auth/roles", "auth/me"]);
+const ALLOWED_AUTH_ROUTES = new Set(["auth/roles"]);
 
 // مسیریابی بک‌اند (ASP.NET) به بزرگی و کوچکی حروف حساس نیست، پس مقایسه هم باید همین‌طور باشد؛
 // سگمنت خالی یا «.»/«..» یا شامل جداکننده، تلاش برای عبور از محدودیت مسیر است و رد می‌شود.
