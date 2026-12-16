@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import useSWR, { mutate } from "swr";
+import { Notice } from "@/components/notice";
+import { errorMessage } from "@/lib/errors";
+import { apiFetcher, apiMutate } from "@/lib/fetcher";
+import { notificationsKeys, type NotificationPreferences } from "@/lib/notifications";
+import "./notifications.css";
+
+export function NotificationPreferences() {
+  const { data, error, isLoading } = useSWR<NotificationPreferences>(notificationsKeys.preferences, apiFetcher);
+
+  const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [errorText, setErrorText] = useState<string | null>(null);
+
+  // پس از بارگذاری، یک‌بار مقادیر فرم با مقادیر سرور هم‌گام می‌شوند
+  useEffect(() => {
+    if (data) setPrefs(data);
+  }, [data]);
+
+  if (isLoading) return <p className="muted" role="status">در حال بارگذاری تنظیمات…</p>;
+  if (error) return <Notice tone="error">{errorMessage(error)}</Notice>;
+  if (!prefs) return null;
+
+  function update<K extends keyof NotificationPreferences>(key: K, value: NotificationPreferences[K]) {
+    setPrefs((current) => (current === null ? current : { ...current, [key]: value }));
+  }
+
+  async function save() {
+    if (!prefs) return;
+    setIsSaving(true);
+    setMessage(null);
+    setErrorText(null);
+    try {
+      await apiMutate("notifications/preferences", {
+        pushEnabled: prefs.pushEnabled,
+        emailEnabled: prefs.emailEnabled,
+        quietHoursStart: prefs.quietHoursStart || null,
+        quietHoursEnd: prefs.quietHoursEnd || null,
+      }, "PUT");
+      setMessage("تنظیمات اعلان‌ها ذخیره شد.");
+      await mutate(notificationsKeys.preferences);
+    } catch (caught) {
+      setErrorText(errorMessage(caught));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <section className="panel stack-sm" aria-labelledby="notif-prefs-title">
+      <h2 id="notif-prefs-title" className="h3">تنظیمات اعلان‌ها</h2>
+
+      {message ? <Notice tone="success">{message}</Notice> : null}
+      {errorText ? <Notice tone="error">{errorText}</Notice> : null}
+
+      <div className="pref-grid">
+        <div className="pref-row">
+          <label htmlFor="pref-push">
+            اعلان Push
+            <span className="muted small">اعلان‌های داخل و خارج از سایت روی دستگاه‌های شما</span>
+          </label>
+          <input
+            id="pref-push"
+            className="pref-check"
+            type="checkbox"
+            checked={prefs.pushEnabled}
+            onChange={(event) => update("pushEnabled", event.target.checked)}
+          />
+        </div>
+
+        <div className="pref-row">
+          <label htmlFor="pref-email">
+            ایمیل
+            <span className="muted small">دریافت خلاصه‌ی اعلان‌ها با ایمیل</span>
+          </label>
+          <input
+            id="pref-email"
+            className="pref-check"
+            type="checkbox"
+            checked={prefs.emailEnabled}
+            onChange={(event) => update("emailEnabled", event.target.checked)}
+          />
+        </div>
+
+        <div className="pref-row">
+          <span id="pref-quiet-label">ساعات سکوت</span>
+          <span className="muted small">در این بازه اعلانی ارسال نمی‌شود</span>
+          <span className="pref-time">
+            <label className="sr-only" htmlFor="pref-quiet-start">شروع ساعات سکوت</label>
+            <input
+              id="pref-quiet-start"
+              type="time"
+              dir="ltr"
+              value={prefs.quietHoursStart ?? ""}
+              onChange={(event) => update("quietHoursStart", event.target.value || null)}
+              aria-labelledby="pref-quiet-label"
+            />
+            <span aria-hidden="true">تا</span>
+            <label className="sr-only" htmlFor="pref-quiet-end">پایان ساعات سکوت</label>
+            <input
+              id="pref-quiet-end"
+              type="time"
+              dir="ltr"
+              value={prefs.quietHoursEnd ?? ""}
+              onChange={(event) => update("quietHoursEnd", event.target.value || null)}
+            />
+          </span>
+        </div>
+      </div>
+
+      <div className="row">
+        <button type="button" className="btn btn-primary" onClick={save} disabled={isSaving}>
+          {isSaving ? "در حال ذخیره…" : "ذخیره تنظیمات"}
+        </button>
+      </div>
+    </section>
+  );
+}

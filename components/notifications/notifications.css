@@ -1,0 +1,160 @@
+/* لیست اعلان‌ها و فرم تنظیمات اعلان — فقط صفحات اعلان؛ globals.css دست‌نخورده می‌ماند */
+
+.notif-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.notif-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: start;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: var(--radius, 12px);
+  background: var(--surface, #fff);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.notif-item:hover {
+  border-color: var(--primary, #0f766e);
+}
+
+.notif-item[data-read="true"] {
+  cursor: default;
+}
+
+.notif-item[data-read="true"] .notif-title {
+  font-weight: 600;
+}
+
+.notif-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--primary, #0f766e);
+}
+
+.notif-item[data-read="true"] .notif-dot {
+  visibility: hidden;
+}
+
+.notif-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.notif-title {
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.notif-date {
+  color: var(--ink-soft, #5b6b62);
+  font-size: 0.8rem;
+}
+
+.notif-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.notif-pagination button {
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--line, #d1d5db);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.notif-pagination button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* فرم تنظیمات اعلان */
+.pref-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .pref-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.pref-row label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pref-row .muted {
+  display: block;
+}
+
+.pref-check {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  accent-color: var(--primary, #0f766e);
+  cursor: pointer;
+}
+
+.pref-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pref-time input {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #c4cfc8;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface, #fff);
+  width: 110px;
+  color: inherit;
+  font: inherit;
+}

@@ -1,0 +1,53 @@
+// نوع‌ها و برچسب‌های پروفایل بازیکن؛ مقدار enumها طبق سرور عددی‌اند
+export type Profile = {
+  userId: number;
+  mobile: string;
+  name: string;
+  lastName: string;
+  email: string | null;
+  gender: number;
+  cityId: number;
+  provinceId: number;
+  playerProfileId: number;
+  description: string | null;
+  avatarUrl: string | null;
+  skillLevel: number | null;
+  status: number;
+  dominantHand: number | null;
+  preferredSide: number | null;
+};
+
+export type RecentResult = { matchId: number; title: string | null; playedAt: string; won: boolean; score: string };
+
+export type PlayerStats = {
+  played: number;
+  wins: number;
+  losses: number;
+  winRate: number;
+  streak: number;
+  recent: RecentResult[];
+};
+
+export const GENDER_OPTIONS = [
+  { value: 1, label: "مرد" },
+  { value: 2, label: "زن" },
+];
+
+export const SKILL_OPTIONS = [
+  { value: 1, label: "مبتدی" },
+  { value: 2, label: "متوسط" },
+  { value: 3, label: "متوسط رو به بالا" },
+  { value: 4, label: "پیشرفته" },
+  { value: 5, label: "حرفه‌ای" },
+];
+
+export const HAND_OPTIONS = [
+  { value: 1, label: "راست‌دست" },
+  { value: 2, label: "چپ‌دست" },
+];
+
+export const SIDE_OPTIONS = [
+  { value: 1, label: "سمت چپ" },
+  { value: 2, label: "سمت راست" },
+  { value: 3, label: "هر دو سمت" },
+];

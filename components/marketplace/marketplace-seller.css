@@ -1,0 +1,124 @@
+/* فرم ثبت/ویرایش آگهی و لیست «آگهی‌های من» — فقط صفحات بازار؛ از globals.css تغییری نمی‌گیرد */
+
+.seller-form .field textarea {
+  min-height: 130px;
+  padding: 8px 12px;
+  border: 1px solid #c4cfc8;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface, #fff);
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+}
+
+.seller-span-full {
+  grid-column: 1 / -1;
+}
+
+.seller-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-soft, inherit);
+}
+
+.seller-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary, #0f766e);
+  cursor: pointer;
+}
+
+.seller-city-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed #c4cfc8;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface-muted, transparent);
+}
+
+/* ردیف آگهی در «آگهی‌های من» */
+.seller-item {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: var(--radius, 12px);
+  background: var(--surface, #fff);
+}
+
+.seller-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.seller-item-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.seller-item-thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm, 8px);
+  overflow: hidden;
+  background: var(--surface-muted, #eef2ef);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--ink-soft, #5b6b62);
+}
+
+.seller-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.seller-item-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.seller-item-title a {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.seller-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seller-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+}
+
+.seller-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

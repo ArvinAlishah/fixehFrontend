@@ -1,0 +1,77 @@
+/* فرم بازخورد و لیست «بازخوردهای من» — فقط صفحه‌ی پشتیبانی */
+
+.fb-item {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: var(--radius, 12px);
+  background: var(--surface, #fff);
+}
+
+.fb-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fb-item-head strong {
+  overflow-wrap: anywhere;
+}
+
+.fb-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fb-admin-response {
+  padding: 12px;
+  border-inline-start: 3px solid var(--primary, #0f766e);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface-muted, #eef2ef);
+}
+
+.fb-admin-response strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.fb-admin-response p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.fb-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 32rem;
+  overflow-y: auto;
+}
+
+.fb-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.fb-list::-webkit-scrollbar-thumb {
+  background: var(--line, #c4cfc8);
+  border-radius: 999px;
+}
+
+/* فیلد متن بلند داخل فرم بازخورد (textarea در globals.css استایل ندارد) */
+.fb-form .field textarea {
+  min-height: 140px;
+  padding: 8px 12px;
+  border: 1px solid #c4cfc8;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface, #fff);
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+}

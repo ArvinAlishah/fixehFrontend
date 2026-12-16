@@ -1,0 +1,48 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { AppShell } from "@/components/shell/app-shell";
+import { isSignedIn } from "@/lib/session";
+import "./globals.css";
+
+// فونت وزیرمتن به‌صورت محلی بارگذاری می‌شود (بدون وابستگی به Google Fonts؛ در شبکه‌های محدود هم کار می‌کند).
+const vazirmatn = localFont({
+  src: "./fonts/Vazirmatn.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-vazirmatn",
+});
+
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(dark){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){}})();`;
+
+export const metadata: Metadata = {
+  title: {
+    default: "فیکسه | وب‌اپلیکیشن رزرو هوشمند زمین‌های پدل",
+    template: "%s | فیکسه",
+  },
+  description: "باشگاه‌ها و زمین‌های پدل را پیدا کنید، ساعت خالی را ببینید و در چند کلیک رزرو و پرداخت کنید.",
+  applicationName: "فیکسه",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f5f5f7",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const signedIn = await isSignedIn();
+
+  return (
+    <html lang="fa" dir="rtl" className={vazirmatn.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <a href="#main" className="skip-link">
+          رفتن به محتوای اصلی
+        </a>
+        <AppShell isSignedIn={signedIn}>{children}</AppShell>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,37 @@
+/* انتخاب و آپلود عکس: دراپ‌زون، پیش‌نمایش، ترتیب‌دهی */
+.uploader { display: grid; gap: 12px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.uploader-drop {
+  display: grid; place-items: center; gap: 4px; text-align: center; cursor: pointer;
+  padding: 22px 16px; border-radius: 20px; border: 2px dashed var(--line); background: var(--surface-muted);
+  color: var(--muted); font-size: .85rem; transition: border-color .15s ease, background-color .15s ease;
+}
+.uploader-drop:hover, .uploader-drop[data-over="true"] { border-color: #10b981; background: var(--primary-soft); }
+.uploader-drop strong { color: var(--ink); font-size: .92rem; }
+.uploader-drop[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.uploader-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.uploader-input:focus-visible + .uploader-drop { outline: 3px solid #10b981; outline-offset: 2px; }
+
+.uploader-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.uploader-tile { position: relative; border-radius: 18px; overflow: hidden; background: var(--surface-muted); border: 1px solid var(--line); aspect-ratio: 4 / 3; }
+.uploader-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.uploader-tile .badge { position: absolute; top: 8px; inset-inline-start: 8px; }
+.uploader-actions { position: absolute; inset-inline: 0; bottom: 0; display: flex; gap: 4px; padding: 6px; background: linear-gradient(transparent, rgb(0 0 0 / .6)); }
+.uploader-actions button {
+  flex: 1; min-height: 32px; border: 0; border-radius: 10px; cursor: pointer; font-size: .72rem; font-weight: 700;
+  background: rgb(255 255 255 / .9); color: #1d1d1f;
+}
+.uploader-actions button:disabled { opacity: .4; cursor: not-allowed; }
+.uploader-actions .danger { background: rgb(220 38 38 / .92); color: #fff; }
+.uploader-pending { display: grid; place-items: center; color: var(--muted); font-size: .78rem; border-style: dashed; }
+.uploader-errors { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.uploader-errors li { color: var(--danger, #dc2626); font-size: .8rem; font-weight: 600; }
+
+/* آواتار (تک‌عکس گرد) */
+.uploader-avatar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.uploader-avatar-preview {
+  width: 96px; height: 96px; border-radius: 50%; overflow: hidden; flex-shrink: 0; display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--success); font-weight: 800; font-size: 1.6rem; border: 3px solid var(--surface); box-shadow: var(--shadow-sm);
+}
+.uploader-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.uploader-avatar-actions { display: grid; gap: 8px; }
+.uploader-avatar-actions .row { display: flex; gap: 8px; flex-wrap: wrap; }

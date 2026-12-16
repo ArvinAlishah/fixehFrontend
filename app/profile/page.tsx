@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { CoachProfileCard } from "@/components/coaches/coach-profile-card";
+import { PlayerStatsCard } from "@/components/profile/player-stats-card";
+import { ProfileForm } from "@/components/profile/profile-form";
+import { isSignedIn } from "@/lib/session";
+import "@/components/profile/profile.css";
+
+export const metadata: Metadata = {
+  title: "پروفایل من",
+};
+
+export default async function ProfilePage() {
+  if (!(await isSignedIn())) redirect("/login?next=/profile");
+
+  return (
+    <div className="container">
+      <header className="page-header">
+        <h1>پروفایل من</h1>
+        <p className="muted">اطلاعات، عکس و ترجیحات بازی خود را ویرایش کنید و آمار برد و باخت را ببینید.</p>
+      </header>
+      <div className="profile-layout">
+        <ProfileForm />
+        <div className="stack-xl">
+          <PlayerStatsCard />
+          <CoachProfileCard />
+        </div>
+      </div>
+    </div>
+  );
+}

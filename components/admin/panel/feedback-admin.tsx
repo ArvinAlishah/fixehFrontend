@@ -1,0 +1,199 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import useSWR, { mutate } from "swr";
+import { Notice } from "@/components/notice";
+import { errorMessage } from "@/lib/errors";
+import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
+import { formatDateTime, parseApiDateTime } from "@/lib/format";
+import { PageHead, Pager, QueryState, Toolbar } from "./admin-ui";
+import { toQuery } from "./admin-data";
+
+// مدیریت بازخوردها و شکایات کاربران
+
+type Paged<T> = { items: T[]; total: number; page: number; pageSize: number };
+
+type FeedbackItem = {
+  id: number;
+  type: number;
+  typeText: string;
+  status: number;
+  statusText: string;
+  subject: string;
+  message: string;
+  adminResponse: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+const PAGE_SIZE = 20;
+
+// برچسب typeText/statusText در پاسخ ادمین انگلیسی است؛ از مقدار عددی خودمان فارسی می‌سازیم
+const FEEDBACK_TYPE: Record<number, { label: string; tone: string }> = {
+  1: { label: "پیشنهاد", tone: "badge-info" },
+  2: { label: "گزارش خطا", tone: "badge-warning" },
+  3: { label: "شکایت", tone: "badge-danger" },
+};
+
+const FEEDBACK_STATUS: Record<number, { label: string; tone: string }> = {
+  1: { label: "در انتظار بررسی", tone: "badge-warning" },
+  2: { label: "در حال بررسی", tone: "badge-info" },
+  3: { label: "حل شد", tone: "badge-success" },
+  4: { label: "بسته شد", tone: "badge-neutral" },
+};
+
+// وضعیت‌های قابل انتخاب در فرم پاسخ: 2=در حال بررسی 3=حل شد 4=بسته شد
+const RESOLVE_STATUSES: { value: number; label: string }[] = [
+  { value: 2, label: "در حال بررسی" },
+  { value: 3, label: "حل شد" },
+  { value: 4, label: "بسته شد" },
+];
+
+function ResolveForm({ item, onDone }: { item: FeedbackItem; onDone: () => void }) {
+  const [status, setStatus] = useState(item.status >= 2 ? item.status : 2);
+  const [response, setResponse] = useState(item.adminResponse ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await apiMutate(`admin/feedback/${item.id}/resolve`, {
+        status,
+        response: response.trim() === "" ? null : response.trim(),
+      });
+      onDone();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="admin-reject-form" onSubmit={submit} noValidate>
+      <div className="admin-row-actions">
+        <div className="field">
+          <label htmlFor={`fb-status-${item.id}`}>وضعیت</label>
+          <select id={`fb-status-${item.id}`} value={status} onChange={(e) => setStatus(Number(e.target.value))}>
+            {RESOLVE_STATUSES.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor={`fb-response-${item.id}`}>پاسخ (به‌صورت اعلان به کاربر می‌رسد)</label>
+        <textarea
+          id={`fb-response-${item.id}`}
+          className="admin-textarea"
+          rows={3}
+          maxLength={4000}
+          value={response}
+          onChange={(e) => setResponse(e.target.value)}
+        />
+      </div>
+      {error ? <span className="small admin-error" role="alert">{error}</span> : null}
+      <div className="admin-row-actions">
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy ? "در حال ثبت…" : "ثبت پاسخ"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function FeedbackAdmin() {
+  const [status, setStatus] = useState("");
+  const [type, setType] = useState("");
+  const [page, setPage] = useState(1);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [doneId, setDoneId] = useState<number | null>(null);
+
+  const key = proxyPath(`admin/feedback${toQuery({ status, type, page, pageSize: PAGE_SIZE })}`);
+  const { data, error, isLoading } = useSWR<Paged<FeedbackItem>>(key, apiFetcher);
+
+  function refresh() {
+    return mutate(key);
+  }
+
+  return (
+    <>
+      <PageHead title="بازخوردها و شکایات" subtitle="پاسخ به بازخورد کاربران به‌صورت اعلان برایشان ارسال می‌شود" />
+
+      <Toolbar>
+        <div className="field">
+          <label htmlFor="fb-filter-type">نوع</label>
+          <select id="fb-filter-type" value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
+            <option value="">همه</option>
+            <option value="1">پیشنهاد</option>
+            <option value="2">گزارش خطا</option>
+            <option value="3">شکایت</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="fb-filter-status">وضعیت</label>
+          <select id="fb-filter-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+            <option value="">همه</option>
+            <option value="1">در انتظار بررسی</option>
+            <option value="2">در حال بررسی</option>
+            <option value="3">حل شد</option>
+            <option value="4">بسته شد</option>
+          </select>
+        </div>
+      </Toolbar>
+
+      <QueryState isLoading={isLoading} error={error}>
+        {data && data.items.length === 0 ? <p className="admin-empty">بازخوردی با این فیلترها پیدا نشد.</p> : null}
+        <ul className="admin-list">
+          {data?.items.map((item) => {
+            const typeMeta = FEEDBACK_TYPE[item.type] ?? { label: item.typeText, tone: "badge-neutral" };
+            const statusMeta = FEEDBACK_STATUS[item.status] ?? { label: item.statusText, tone: "badge-neutral" };
+            return (
+              <li key={item.id} className="admin-row">
+                <div className="admin-row-main">
+                  <div className="admin-row-actions">
+                    <h2 className="admin-row-title">{item.subject}</h2>
+                    <span className={`badge ${typeMeta.tone}`}>{typeMeta.label}</span>
+                    <span className={`badge ${statusMeta.tone}`}>{statusMeta.label}</span>
+                  </div>
+                  <p className="admin-row-meta">{formatDateTime(parseApiDateTime(item.createdAt))}</p>
+                  <p className="admin-row-meta" style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
+                  {item.adminResponse ? (
+                    <p className="admin-row-meta">
+                      <strong>پاسخ قبلی:</strong> {item.adminResponse}
+                    </p>
+                  ) : null}
+                  {item.resolvedAt ? (
+                    <p className="admin-row-meta">زمان بستن: {formatDateTime(parseApiDateTime(item.resolvedAt))}</p>
+                  ) : null}
+                </div>
+
+                <div className="admin-row-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
+                  {doneId === item.id ? <Notice tone="success">پاسخ ثبت شد.</Notice> : null}
+                  {openId === item.id ? (
+                    <ResolveForm
+                      item={item}
+                      onDone={() => {
+                        setOpenId(null);
+                        setDoneId(item.id);
+                        void refresh();
+                      }}
+                    />
+                  ) : (
+                    <button type="button" className="btn btn-ghost" onClick={() => { setOpenId(item.id); setDoneId(null); }}>
+                      پاسخ / تغییر وضعیت
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {data ? <Pager page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} /> : null}
+      </QueryState>
+    </>
+  );
+}
