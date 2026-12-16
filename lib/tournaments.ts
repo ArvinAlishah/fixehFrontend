@@ -1,7 +1,7 @@
 import useSWR from "swr";
 import { apiFetcher, proxyPath } from "./fetcher";
 import type { Paged } from "./types";
-import { APP_TIMEZONE } from "./config";
+import { APP_TIMEZONE } from "./app-config";
 
 // ---------- قراردادهای API (TournamentsController / TournamentManagementController) ----------
 

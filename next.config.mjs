@@ -10,7 +10,7 @@ const nextConfig = {
   reactStrictMode: true,
   // در حالت توسعه، اگر صفحه از مبدأ دیگری (مثل 127.0.0.1 یا دامنه‌ی پیش‌نمایش) باز شود،
   // Next منابع dev را برای امنیت مسدود می‌کند و hydration از کار می‌افتد؛ این مبدأ‌ها مجاز می‌شوند.
-  allowedDevOrigins: ["localhost", "127.0.0.1", "*.space-z.ai"],
+  allowedDevOrigins: ["*.vercel.run", "*.p4.mlaiworld.com", "localhost", "127.0.0.1", "*.space-z.ai"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

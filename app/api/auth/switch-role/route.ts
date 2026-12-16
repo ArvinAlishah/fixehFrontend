@@ -27,14 +27,19 @@ export async function POST(request: Request) {
 
   if (!upstream.ok) {
     const response = NextResponse.json(payload ?? UNKNOWN_ERROR, { status: upstream.status });
-    if (upstream.status === 401) clearSessionCookie(response);
+    if (upstream.status === 401) clearSessionCookie(response, request);
     return response;
+  }
+
+  // بدنه‌ی 200 ولی نامعتبر (خالی یا غیر JSON) نباید مسیر را با TypeError به 500 برساند
+  if (!payload || typeof payload !== "object") {
+    return NextResponse.json(UNKNOWN_ERROR, { status: 502 });
   }
 
   const result = payload as LoginResponse;
   const response = NextResponse.json({ requiresRoleSelection: false, role: result.role, roles: result.roles });
-  if (result.accessToken && result.expiresAt) {
-    attachSessionCookie(response, result.accessToken, result.expiresAt);
+  if (typeof result.accessToken === "string" && result.accessToken && typeof result.expiresAt === "string" && result.expiresAt) {
+    attachSessionCookie(response, result.accessToken, result.expiresAt, request);
   }
   return response;
 }

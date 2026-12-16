@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { BookingDetail } from "@/components/booking-detail";
 import { isSignedIn } from "@/lib/session";
 
@@ -12,6 +12,8 @@ type BookingPageProps = { params: Promise<{ id: string }> };
 
 export default async function BookingPage({ params }: BookingPageProps) {
   const { id } = await params;
+  const bookingId = Number(id);
+  if (!Number.isInteger(bookingId) || bookingId <= 0) notFound();
   if (!(await isSignedIn())) redirect(`/login?next=${encodeURIComponent(`/bookings/${id}`)}`);
 
   return (
@@ -21,7 +23,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
         <span aria-hidden="true"> / </span>
         <span>جزئیات رزرو</span>
       </nav>
-      <BookingDetail bookingId={Number(id)} />
+      <BookingDetail bookingId={bookingId} />
     </div>
   );
 }

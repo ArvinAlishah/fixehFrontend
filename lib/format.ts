@@ -1,4 +1,4 @@
-import { API_BASE_URL, APP_TIMEZONE } from "./config";
+import { APP_TIMEZONE, PUBLIC_MEDIA_BASE_URL } from "./app-config";
 
 const TEHRAN_UTC_OFFSET = "+03:30";
 
@@ -96,10 +96,13 @@ export function formatDayTile(dateKey: string) {
 
 export function resolveMediaUrl(source: string | null | undefined): string | null {
   if (!source) return null;
-  if (/^https?:\/\//i.test(source)) return source;
+  // فقط HTTPS برای منبع بیرونی؛ http:// روی سایت HTTPS با Mixed Content مسدود می‌شود
+  if (/^https:\/\//i.test(source)) return source;
+  // هر اسکیم دیگری (http:، data:، javascript: و ...) پذیرفته نمی‌شود
+  if (/^[a-z][a-z\d+.-]*:/i.test(source)) return null;
   // عکس‌های آپلودشده از مسیر هم‌مبدأ (app/uploads/[folder]/[file]) نمایش داده می‌شوند
   if (source.startsWith("/uploads/")) return source;
-  return `${API_BASE_URL}${source.startsWith("/") ? "" : "/"}${source}`;
+  return `${PUBLIC_MEDIA_BASE_URL}${source.startsWith("/") ? "" : "/"}${source}`;
 }
 
 export function buildMapUrl(latitude: number | null, longitude: number | null): string | null {

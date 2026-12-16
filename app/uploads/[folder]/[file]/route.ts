@@ -16,7 +16,8 @@ export async function GET(_request: Request, context: UploadContext) {
   try {
     upstream = await fetch(`${API_BASE_URL}/uploads/${folder}/${file}`, { next: { revalidate: 86400 } });
   } catch (error) {
-    if (process.env.NODE_ENV !== "production") console.error("[uploads] اتصال به بک‌اند ناموفق بود:", error);
+    // در Production هم چاپ می‌شود وگرنه پیکربندی اشتباه دیده نمی‌شود
+    console.error("[uploads] اتصال به بک‌اند ناموفق بود:", error);
     return new Response("Upstream unavailable", { status: 502 });
   }
 

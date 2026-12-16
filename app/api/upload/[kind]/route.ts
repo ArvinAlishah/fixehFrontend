@@ -54,6 +54,6 @@ export async function POST(request: Request, context: UploadContext) {
     status: upstream.status,
     headers: { "Content-Type": upstream.headers.get("Content-Type") ?? "application/json" },
   });
-  if (upstream.status === 401) clearSessionCookie(response);
+  if (upstream.status === 401) clearSessionCookie(response, request);
   return response;
 }

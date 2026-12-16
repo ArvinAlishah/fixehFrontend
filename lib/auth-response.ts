@@ -1,3 +1,4 @@
+import "server-only";
 import { NextResponse } from "next/server";
 import { forwardToApi } from "./api";
 import { readApiError } from "./errors";
@@ -12,11 +13,11 @@ export async function proxyAuthJson(request: Request, apiPath: string): Promise<
     body,
     cache: "no-store",
   });
-  return toAuthClientResponse(upstream);
+  return toAuthClientResponse(upstream, request);
 }
 
 // توکن هرگز به مرورگر برگردانده نمی‌شود؛ فقط در کوکی httpOnly قرار می‌گیرد.
-export async function toAuthClientResponse(upstream: Response): Promise<NextResponse> {
+export async function toAuthClientResponse(upstream: Response, request?: Request): Promise<NextResponse> {
   if (!upstream.ok) {
     const error = await readApiError(upstream);
     return NextResponse.json({ title: error.message, code: error.code }, { status: error.status });
@@ -44,6 +45,6 @@ export async function toAuthClientResponse(upstream: Response): Promise<NextResp
     role: data.role,
     roles: data.roles,
   } satisfies AuthClientResponse);
-  attachSessionCookie(response, data.accessToken, data.expiresAt);
+  attachSessionCookie(response, data.accessToken, data.expiresAt, request);
   return response;
 }

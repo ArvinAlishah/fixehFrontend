@@ -22,12 +22,8 @@ const DESCRIPTION_MAX_LENGTH = 160;
 async function loadStorefront(rawId: string): Promise<ClubStorefront | null> {
   const clubId = Number(rawId);
   if (!Number.isInteger(clubId) || clubId <= 0) return null;
-  try {
-    return await fetchPublic<ClubStorefront>(`clubs/${clubId}/storefront`, STOREFRONT_REVALIDATE_SECONDS);
-  } catch {
-    // قطعی موقت بک‌اند نباید کل صفحه را با خطای ۵۰۰ بشکند
-    return null;
-  }
+  // fetchPublic فقط برای ۴۰۴ مقدار null برمی‌گرداند؛ خطای قطعی بک‌اند بالا می‌رود تا مرز خطا نمایش داده شود، نه ۴۰۴ گمراه‌کننده
+  return fetchPublic<ClubStorefront>(`clubs/${clubId}/storefront`, STOREFRONT_REVALIDATE_SECONDS);
 }
 
 export async function generateMetadata({ params }: ClubPageProps): Promise<Metadata> {

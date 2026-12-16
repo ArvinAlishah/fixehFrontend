@@ -19,7 +19,7 @@ export async function apiFetcher<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-type MutationMethod = "POST" | "PUT" | "DELETE";
+type MutationMethod = "POST" | "PUT" | "PATCH" | "DELETE";
 
 export async function apiMutate<T>(path: string, body?: unknown, method: MutationMethod = "POST"): Promise<T> {
   const hasBody = body !== undefined;
@@ -33,5 +33,8 @@ export async function apiMutate<T>(path: string, body?: unknown, method: Mutatio
   if (response.status === 401) handleUnauthorized();
   if (!response.ok) throw await readApiError(response);
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  // پاسخ موفق ولی با بدنه‌ی خالی یا غیر JSON نباید بعد از انجام موفقیت‌آمیز تغییر، خطای SyntaxError بدهد
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
 }

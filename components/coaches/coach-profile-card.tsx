@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import useSWR, { mutate } from "swr";
 import { Notice } from "@/components/notice";
-import { errorMessage } from "@/lib/errors";
+import { ApiError, errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { formatCount, formatDateTime, parseApiDateTime } from "@/lib/format";
 import type { CoachMe, CoachStudent } from "@/lib/coaches";
@@ -15,10 +15,13 @@ const STUDENTS_KEY = proxyPath("coaches/me/students");
 // پروفایل مربی زیرمجموعه‌ی پروفایل بازیکن است؛ تا تأیید ادمین در لیست عمومی نمی‌آید
 export function CoachProfileCard() {
   const { data: me, error, isLoading } = useSWR<CoachMe | null>(KEY, async (url: string) => {
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error("دریافت پروفایل مربی انجام نشد.");
-    return (await response.json()) as CoachMe;
+    try {
+      return await apiFetcher<CoachMe>(url);
+    } catch (caught) {
+      // نبودن پروفایل مربی (۴۰۴) خطا نیست؛ ۴۰۱ و بقیه خطاها با مسیر مشترک apiFetcher رسیدگی می‌شوند
+      if (caught instanceof ApiError && caught.status === 404) return null;
+      throw caught;
+    }
   });
   const { data: students } = useSWR<CoachStudent[]>(me ? STUDENTS_KEY : null, apiFetcher);
 

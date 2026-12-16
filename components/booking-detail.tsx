@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { BookingStatusBadge } from "./status-badge";
 import { Notice } from "./notice";
@@ -23,6 +23,14 @@ export function BookingDetail({ bookingId }: BookingDetailProps) {
   const [isActing, setIsActing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  // زمان فعلی بعد از mount و با تیک دوره‌ای به‌روز می‌شود تا رندر سرور و مرورگر یکی باشد و مهلت نگه‌داری خودکار تمام شود
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   if (isLoading) {
     return (
@@ -48,8 +56,8 @@ export function BookingDetail({ bookingId }: BookingDetailProps) {
   const endsAt = parseApiDateTime(booking.endTime);
   const holdExpiresAt = parseApiDateTime(booking.holdExpiresAt);
   const isPendingPayment = booking.status === BookingStatus.PendingPayment;
-  const canPay = isPendingPayment && holdExpiresAt.getTime() > Date.now();
-  const canCancel = CANCELLABLE_BOOKING_STATUSES.includes(booking.status) && startsAt.getTime() > Date.now();
+  const canPay = now !== null && isPendingPayment && holdExpiresAt.getTime() > now;
+  const canCancel = now !== null && CANCELLABLE_BOOKING_STATUSES.includes(booking.status) && startsAt.getTime() > now;
   const remaining = Math.max(0, booking.totalPrice - booking.paidByBooker);
 
   async function handlePay() {
@@ -184,7 +192,9 @@ export function BookingDetail({ bookingId }: BookingDetailProps) {
             </button>
           ) : null}
 
-          {!canPay && !canCancel ? <p className="small muted">برای این رزرو اقدام دیگری لازم نیست.</p> : null}
+          {now !== null && !canPay && !canCancel ? (
+            <p className="small muted">برای این رزرو اقدام دیگری لازم نیست.</p>
+          ) : null}
         </section>
       </aside>
     </div>

@@ -1,3 +1,4 @@
+import "server-only";
 import { API_BASE_URL } from "./config";
 import { readApiError } from "./errors";
 
@@ -22,8 +23,9 @@ export async function forwardToApi(pathWithQuery: string, init: RequestInit): Pr
   try {
     return await fetch(apiUrl(pathWithQuery), init);
   } catch (error) {
-    // علت واقعی (قطع‌بودن بک‌اند، گواهی، پورت اشتباه) در کنسول سرور Next چاپ می‌شود تا پیدا کردنش آسان باشد
-    if (process.env.NODE_ENV !== "production") console.error(`[api] اتصال به ${apiUrl(pathWithQuery)} ناموفق بود:`, error);
+    // علت واقعی (قطع‌بودن بک‌اند، گواهی، پورت اشتباه، API_BASE_URL تنظیم‌نشده) در کنسول سرور Next چاپ می‌شود؛
+    // در Production هم چاپ می‌شود وگرنه پیکربندی اشتباه دیده نمی‌شود (بدون هیچ داده‌ی محرمانه).
+    console.error(`[api] اتصال به ${apiUrl(pathWithQuery)} ناموفق بود:`, error);
     return Response.json(
       { title: "سرور در دسترس نیست. کمی بعد دوباره تلاش کنید.", code: "UPSTREAM_UNAVAILABLE" },
       { status: 503 },
