@@ -54,7 +54,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const current = ADMIN_NAV.find(active);
 
   return (
-    <div className="shell">
+    <div className="admin-shell">
       <div className="shell-overlay" data-open={open} onClick={() => setOpen(false)} aria-hidden="true" />
       <aside id="sidebar" className="sidebar" data-open={open} aria-label="منوی پنل مدیریت">
         <div className="sidebar-top">
@@ -102,9 +102,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <div className="app-header-actions"><ThemeToggle /></div>
           </div>
         </header>
-        <main id="main" className="shell-main">
-          <div className="shell-content" key={pathname}>{children}</div>
-        </main>
+        <div className="shell-content" key={pathname}>{children}</div>
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClubCard } from "@/components/club-card";
+import { ServicesHub } from "@/components/shell/services-hub";
+import { PUBLIC_SERVICES } from "@/components/shell/nav-config";
 import { CourtCard } from "@/components/court-card";
 import { Notice } from "@/components/notice";
 import { ImageSlider, type SliderImage } from "@/components/ui/image-slider";
@@ -118,6 +120,8 @@ export default async function HomePage() {
             ))}
           </ul>
         </section>
+
+        <ServicesHub id="home-services" heading="خدمات فیکسه" items={PUBLIC_SERVICES} />
 
         <section className="how-steps" aria-labelledby="how-heading">
           <h2 id="how-heading">رزرو زمین چقدر ساده است؟</h2>

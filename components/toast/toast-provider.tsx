@@ -70,7 +70,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className="toast-region" aria-live="polite" aria-atomic="false" aria-label="پیام‌های سیستم">
+      <div className="toast-region" role="region" aria-live="polite" aria-atomic="false" aria-label="پیام‌های سیستم">
         {toasts.map((toast) => (
           <div
             key={toast.id}

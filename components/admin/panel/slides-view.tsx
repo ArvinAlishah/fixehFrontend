@@ -6,6 +6,7 @@ import { ImageUploader } from "@/components/ui/image-uploader";
 import { Notice } from "@/components/notice";
 import { useToast } from "@/components/toast/toast-provider";
 import { EmptyState } from "@/components/ui/state-views";
+import { scrollToTop } from "@/lib/scroll";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, parseApiDateTime, resolveMediaUrl } from "@/lib/format";
@@ -268,7 +269,7 @@ export function SlidesView() {
                   </td>
                   <td>
                     <div className="admin-reason-actions">
-                      <button type="button" className="btn btn-ghost" onClick={() => { setDraft(toDraft(slide)); setFormError(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ویرایش</button>
+                      <button type="button" className="btn btn-ghost" onClick={() => { setDraft(toDraft(slide)); setFormError(null); scrollToTop(); }}>ویرایش</button>
                       <button type="button" className="btn btn-ghost" onClick={() => toggleActive(slide)}>{slide.isActive ? "پنهان" : "نمایش"}</button>
                       <button type="button" className="btn btn-danger" onClick={() => remove(slide)}>حذف</button>
                     </div>

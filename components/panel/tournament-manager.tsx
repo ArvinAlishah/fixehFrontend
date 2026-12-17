@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { Notice } from "@/components/notice";
 import { TournamentStatusBadge } from "@/components/tournaments/tournament-badges";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
+import { scrollToTop } from "@/lib/scroll";
 import { errorMessage } from "@/lib/errors";
 import { formatCount, formatDateTime, formatPrice, parseApiDateTime } from "@/lib/format";
 import {
@@ -764,7 +765,7 @@ export function TournamentManager({ clubId: clubIdProp }: { clubId?: number }) {
     setEditingId(tournament.id);
     setShowForm(true);
     setFeedback(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   }
 
   function openCreate() {
