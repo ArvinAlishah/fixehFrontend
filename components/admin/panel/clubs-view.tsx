@@ -69,10 +69,10 @@ function ClubActions({ club }: { club: AdminClubRow }) {
 
 function CourtList({ clubId }: { clubId: number }) {
   const run = useAdminMutation("clubs");
-  const { data, error, isLoading } = useSWR<AdminCourtRow[]>(proxyPath(`admin/clubs/${clubId}/courts`), apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<AdminCourtRow[]>(proxyPath(`admin/clubs/${clubId}/courts`), apiFetcher);
 
   return (
-    <QueryState isLoading={isLoading} error={error}>
+    <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
       <div className="admin-detail">
         <table className="admin-mini-table">
           <thead><tr><th>زمین</th><th>نرخ ساعتی</th><th>وضعیت</th><th>اقدام</th><th>ویژه</th></tr></thead>
@@ -106,7 +106,7 @@ export function ClubsView() {
   const [openId, setOpenId] = useState<number | null>(null);
 
   const key = proxyPath(`admin/clubs${toQuery({ status, q, page, pageSize: PAGE_SIZE })}`);
-  const { data, error, isLoading } = useSWR<Paged<AdminClubRow>>(key, apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<Paged<AdminClubRow>>(key, apiFetcher);
 
   return (
     <>
@@ -127,7 +127,7 @@ export function ClubsView() {
         </div>
       </Toolbar>
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th>باشگاه</th><th>شهر</th><th>مالک</th><th>زمین فعال</th><th>وضعیت</th><th>اقدام</th><th /></tr></thead>

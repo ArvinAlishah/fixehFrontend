@@ -173,7 +173,14 @@ export default async function HomePage() {
         ) : null}
 
         {home === null ? (
-          <Notice tone="error">اطلاعات صفحه اصلی در دسترس نیست. کمی بعد دوباره تلاش کنید.</Notice>
+          <div className="stack-sm">
+            <Notice tone="error">اطلاعات صفحه اصلی در دسترس نیست. کمی بعد دوباره تلاش کنید.</Notice>
+            <div>
+              <Link className="btn btn-ghost" href="/">
+                تلاش دوباره
+              </Link>
+            </div>
+          </div>
         ) : null}
 
         {home && home.clubs.length > 0 ? (

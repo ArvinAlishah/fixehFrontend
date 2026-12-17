@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { Notice } from "@/components/notice";
+import { useToast } from "@/components/toast/toast-provider";
+import { ErrorState, ListSkeleton } from "@/components/ui/state-views";
 import { errorMessage } from "@/lib/errors";
 import { formatCount } from "@/lib/format";
 
@@ -17,9 +18,11 @@ export function PageHead({ title, subtitle, actions }: { title: string; subtitle
   );
 }
 
-export function QueryState({ isLoading, error, children }: { isLoading: boolean; error: unknown; children: ReactNode }) {
-  if (isLoading) return <p className="muted" role="status">در حال دریافت اطلاعات…</p>;
-  if (error) return <Notice tone="error">{errorMessage(error)}</Notice>;
+export function QueryState({
+  isLoading, error, onRetry, children,
+}: { isLoading: boolean; error: unknown; onRetry?: () => void; children: ReactNode }) {
+  if (isLoading) return <ListSkeleton rows={5} label="در حال دریافت اطلاعات…" />;
+  if (error) return <ErrorState error={error} onRetry={onRetry} />;
   return <>{children}</>;
 }
 
@@ -52,6 +55,7 @@ export function StatCard({ label, value, hint, tone }: { label: string; value: s
 export function ReasonAction({
   label, confirmLabel, tone = "danger", onConfirm,
 }: { label: string; confirmLabel?: string; tone?: "danger" | "primary" | "ghost"; onConfirm: (reason: string) => Promise<void> }) {
+  const toast = useToast();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -70,8 +74,11 @@ export function ReasonAction({
       await onConfirm(reason.trim());
       setOpen(false);
       setReason("");
+      toast.success(`${label} انجام شد.`);
     } catch (e) {
-      setError(errorMessage(e));
+      const message = errorMessage(e);
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }

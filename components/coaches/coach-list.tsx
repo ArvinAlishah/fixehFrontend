@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
-import { Notice } from "@/components/notice";
-import { errorMessage } from "@/lib/errors";
+import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/state-views";
 import { apiFetcher, proxyPath } from "@/lib/fetcher";
 import { formatCount, formatPrice, resolveMediaUrl } from "@/lib/format";
 import type { CoachCard, Paged } from "@/lib/coaches";
@@ -22,7 +21,7 @@ export function CoachList() {
   const [page, setPage] = useState(1);
   const query = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
   if (q.trim()) query.set("q", q.trim());
-  const { data, error, isLoading } = useSWR<Paged<CoachCard>>(proxyPath(`coaches?${query}`), apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<Paged<CoachCard>>(proxyPath(`coaches?${query}`), apiFetcher);
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
@@ -32,9 +31,31 @@ export function CoachList() {
         <input id="coach-q" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="نام یا تخصص" />
       </div>
 
-      {isLoading ? <p className="muted" role="status">در حال دریافت مربیان…</p> : null}
-      {error ? <Notice tone="error">{errorMessage(error)}</Notice> : null}
-      {data && data.items.length === 0 ? <p className="muted">مربی‌ای پیدا نشد.</p> : null}
+      {isLoading ? <ListSkeleton rows={6} variant="cards" label="در حال دریافت مربیان…" /> : null}
+      {error ? <ErrorState error={error} onRetry={() => void mutate()} /> : null}
+      {data && data.items.length === 0 ? (
+        q.trim() ? (
+          <EmptyState
+            title="مربی‌ای با این جستجو پیدا نشد"
+            description={`برای «${q.trim()}» نتیجه‌ای نداریم. املا را بررسی کنید یا فهرست کامل را ببینید.`}
+            action={
+              <button type="button" className="btn btn-ghost" onClick={() => { setQ(""); setPage(1); }}>
+                پاک کردن جستجو
+              </button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title="هنوز مربی‌ای ثبت نشده است"
+            description="مربیان پس از تأیید مدیریت در این فهرست نمایش داده می‌شوند."
+            action={
+              <Link className="btn btn-primary" href="/dashboard">
+                رفتن به داشبورد
+              </Link>
+            }
+          />
+        )
+      ) : null}
 
       {data && data.items.length > 0 ? (
         <ul className="coach-grid">

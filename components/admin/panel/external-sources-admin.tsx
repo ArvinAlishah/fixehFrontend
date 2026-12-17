@@ -79,7 +79,7 @@ function ToggleForm({ source, enable, onDone, onError }: { source: ExternalSourc
 }
 
 export function ExternalSourcesAdmin() {
-  const { data, error, isLoading } = useSWR<ExternalSource[]>(LIST_KEY, apiFetcher);
+  const { data, error, isLoading, mutate: reload } = useSWR<ExternalSource[]>(LIST_KEY, apiFetcher);
 
   const [openToggle, setOpenToggle] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "error" | "info"; text: string } | null>(null);
@@ -109,7 +109,7 @@ export function ExternalSourcesAdmin() {
 
       {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void reload()}>
         {data && data.length === 0 ? <p className="admin-empty">منبع بیرونی ثبت نشده است.</p> : null}
         <ul className="admin-list">
           {data?.map((source) => {

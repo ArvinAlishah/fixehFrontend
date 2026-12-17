@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import useSWR, { mutate } from "swr";
 import { Notice } from "@/components/notice";
+import { useToast } from "@/components/toast/toast-provider";
+import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/state-views";
 import { errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate } from "@/lib/fetcher";
 import { formatDateTime, formatCount, parseApiDateTime } from "@/lib/format";
@@ -27,14 +30,15 @@ async function refreshUnreadCount(): Promise<void> {
 }
 
 export function NotificationsView() {
+  const toast = useToast();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [page, setPage] = useState(1);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [markingId, setMarkingId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
 
   const listKey = notificationsKeys.list(page, unreadOnly);
-  const { data, error: loadError, isLoading } = useSWR<PagedNotifications>(listKey, apiFetcher);
+  const { data, error: loadError, isLoading, mutate: reloadList } = useSWR<PagedNotifications>(listKey, apiFetcher);
   const { data: unread } = useSWR<UnreadCount>(notificationsKeys.unreadCount, apiFetcher);
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
@@ -43,12 +47,14 @@ export function NotificationsView() {
   async function markRead(id: number) {
     if (markingId !== null) return;
     setMarkingId(id);
-    setError(null);
+    setActionError(null);
     try {
       await apiMutate(`notifications/${id}/read`, {});
       await Promise.all([mutate(listKey), refreshUnreadCount()]);
     } catch (caught) {
-      setError(errorMessage(caught));
+      const message = errorMessage(caught);
+      setActionError(message);
+      toast.error(message);
     } finally {
       setMarkingId(null);
     }
@@ -56,13 +62,16 @@ export function NotificationsView() {
 
   async function markAllRead() {
     setMarkingAll(true);
-    setError(null);
+    setActionError(null);
     try {
       await apiMutate("notifications/read-all", {});
       // همه‌ی کلیدهای اعلان (لیست هر دو تب + شمارنده‌ی زنگ هدر) تازه می‌شوند
       await Promise.all([mutate(isNotificationsKey), refreshUnreadCount()]);
+      toast.success("همه‌ی اعلان‌ها خوانده شد.");
     } catch (caught) {
-      setError(errorMessage(caught));
+      const message = errorMessage(caught);
+      setActionError(message);
+      toast.error(message);
     } finally {
       setMarkingAll(false);
     }
@@ -71,6 +80,7 @@ export function NotificationsView() {
   function switchTab(next: boolean) {
     setUnreadOnly(next);
     setPage(1);
+    setActionError(null);
   }
 
   return (
@@ -94,11 +104,32 @@ export function NotificationsView() {
         </button>
       </div>
 
-      {error ? <Notice tone="error">{error}</Notice> : null}
-      {loadError ? <Notice tone="error">{errorMessage(loadError)}</Notice> : null}
-      {isLoading ? <p className="muted" role="status">در حال بارگذاری…</p> : null}
+      {actionError ? <Notice tone="error">{actionError}</Notice> : null}
+      {isLoading ? <ListSkeleton rows={4} label="در حال بارگذاری اعلان‌ها…" /> : null}
+      {loadError ? <ErrorState error={loadError} onRetry={() => void reloadList()} /> : null}
+
       {data && data.items.length === 0 ? (
-        <Notice>{unreadOnly ? "همه‌ی اعلان‌ها را خوانده‌اید." : "هنوز اعلانی ندارید."}</Notice>
+        unreadOnly ? (
+          <EmptyState
+            title="همه‌ی اعلان‌ها را خوانده‌اید"
+            description="اعلان خوانده‌نشده‌ای باقی نمانده است."
+            action={
+              <button type="button" className="btn btn-ghost" onClick={() => switchTab(false)}>
+                نمایش همه‌ی اعلان‌ها
+              </button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title="هنوز اعلانی ندارید"
+            description="پس از رزرو، پیوستن به بازی یا پاسخ پشتیبانی، اعلان‌ها اینجا نمایش داده می‌شوند."
+            action={
+              <Link className="btn btn-primary" href="/dashboard">
+                رفتن به داشبورد
+              </Link>
+            }
+          />
+        )
       ) : null}
 
       {data && data.items.length > 0 ? (

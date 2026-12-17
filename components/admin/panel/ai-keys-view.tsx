@@ -214,7 +214,7 @@ export function AiKeysView() {
 
       <section aria-label="کلیدهای ساخته‌شده">
         <h2 className="h3">کلیدها</h2>
-        <QueryState isLoading={keysLoading} error={keysError}>
+        <QueryState isLoading={keysLoading} error={keysError} onRetry={() => void refreshKeys()}>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead><tr><th>نام</th><th>پیشوند</th><th>اعتبار تا</th><th>آخرین استفاده</th><th>دسترسی‌ها</th><th>وضعیت</th><th>عملیات</th></tr></thead>
@@ -263,7 +263,7 @@ export function AiKeysView() {
       <section aria-label="صف تأیید هوش مصنوعی">
         <h2 className="h3">صف تأیید دستورهای هوش مصنوعی</h2>
         <p className="muted small">دسترسی‌هایی که «با تأیید ادمین» هستند، تا وقتی اینجا تأیید نشوند اجرا نمی‌شوند (۲۴ ساعت اعتبار دارند).</p>
-        <QueryState isLoading={approvalsLoading} error={approvalsError}>
+        <QueryState isLoading={approvalsLoading} error={approvalsError} onRetry={() => void refreshApprovals()}>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead><tr><th>زمان</th><th>کلید</th><th>دستور</th><th>هدف</th><th>دلیل AI</th><th>وضعیت</th><th>عملیات</th></tr></thead>

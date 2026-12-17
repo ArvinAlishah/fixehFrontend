@@ -21,7 +21,7 @@ export function AuditView() {
   const [entityType, setEntityType] = useState("");
 
   const key = proxyPath(`admin/audit${toQuery({ action, entityType, page, pageSize: PAGE_SIZE })}`);
-  const { data, error, isLoading } = useSWR<Paged<AuditLog>>(key, apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<Paged<AuditLog>>(key, apiFetcher);
 
   return (
     <>
@@ -43,7 +43,7 @@ export function AuditView() {
         </div>
       </Toolbar>
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th>زمان</th><th>ادمین</th><th>اقدام</th><th>موجودیت</th><th>جزئیات</th><th>آی‌پی</th></tr></thead>

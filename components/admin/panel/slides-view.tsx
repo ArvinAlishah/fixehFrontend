@@ -4,6 +4,8 @@ import { useState } from "react";
 import useSWR from "swr";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { Notice } from "@/components/notice";
+import { useToast } from "@/components/toast/toast-provider";
+import { EmptyState } from "@/components/ui/state-views";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, parseApiDateTime, resolveMediaUrl } from "@/lib/format";
@@ -54,12 +56,17 @@ function toDraft(slide: AdminHomeSlide): Draft {
 }
 
 export function SlidesView() {
+  const toast = useToast();
   const { data: slides, error, isLoading, mutate } = useSWR<AdminHomeSlide[]>(proxyPath("admin/home-slides"), apiFetcher);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [listError, setListError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+
+  function startCreate() {
+    setDraft({ ...EMPTY_DRAFT, displayOrder: (slides?.length ?? 0) + 1 });
+    setFormError(null);
+  }
 
   function update(patch: Partial<Draft>) {
     setDraft((current) => (current ? { ...current, ...patch } : current));
@@ -97,10 +104,10 @@ export function SlidesView() {
     try {
       if (draft.id) {
         await apiMutate(`admin/home-slides/${draft.id}`, payload, "PUT");
-        setNotice("اسلاید ویرایش شد.");
+        toast.success("اسلاید ویرایش شد.");
       } else {
         await apiMutate("admin/home-slides", payload);
-        setNotice("اسلاید ساخته شد.");
+        toast.success("اسلاید ساخته شد.");
       }
       setDraft(null);
       await mutate();
@@ -126,8 +133,11 @@ export function SlidesView() {
         endsAt: slide.endsAt,
       }, "PUT");
       await mutate();
+      toast.success(slide.isActive ? "اسلاید پنهان شد." : "اسلاید در صفحه اصلی نمایش داده می‌شود.");
     } catch (e) {
-      setListError(errorMessage(e));
+      const message = errorMessage(e);
+      setListError(message);
+      toast.error(message);
     }
   }
 
@@ -137,8 +147,11 @@ export function SlidesView() {
     try {
       await apiMutate(`admin/home-slides/${slide.id}`, undefined, "DELETE");
       await mutate();
+      toast.success("اسلاید حذف شد.");
     } catch (e) {
-      setListError(errorMessage(e));
+      const message = errorMessage(e);
+      setListError(message);
+      toast.error(message);
     }
   }
 
@@ -149,15 +162,23 @@ export function SlidesView() {
         subtitle={`اسلایدهای بنر بالای صفحه اصلی؛ فقط عکس آپلودشده و لینک داخلی یا https مجاز است (حداکثر ${MAX_SLIDES} اسلاید)`}
         actions={
           !draft ? (
-            <button type="button" className="btn btn-primary" onClick={() => { setDraft({ ...EMPTY_DRAFT, displayOrder: (slides?.length ?? 0) + 1 }); setFormError(null); }} disabled={(slides?.length ?? 0) >= MAX_SLIDES}>
+            <button type="button" className="btn btn-primary" onClick={startCreate} disabled={(slides?.length ?? 0) >= MAX_SLIDES}>
               افزودن اسلاید
             </button>
           ) : null
         }
       />
 
-      {notice ? <Notice tone="success">{notice}</Notice> : null}
-      {listError ? <Notice tone="error">{listError}</Notice> : null}
+      {listError ? (
+        <div className="stack-sm">
+          <Notice tone="error">{listError}</Notice>
+          <div>
+            <button type="button" className="btn btn-ghost" onClick={() => { setListError(null); void mutate(); }}>
+              تلاش دوباره
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {draft ? (
         <section className="admin-filters" aria-label="فرم اسلاید">
@@ -212,12 +233,23 @@ export function SlidesView() {
         </section>
       ) : null}
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
+        {slides?.length === 0 ? (
+          <EmptyState
+            title="هنوز اسلایدی ثبت نشده است"
+            description="اسلایدهای بنر بالای صفحه اصلی را اضافه کنید تا بازدیدکنندگان از رویدادها و پیشنهادهای باشگاه باخبر شوند."
+            action={
+              <button type="button" className="btn btn-primary" onClick={startCreate} disabled={draft !== null}>
+                افزودن اولین اسلاید
+              </button>
+            }
+          />
+        ) : null}
+        {slides && slides.length > 0 ? (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th>عکس</th><th>عنوان</th><th>ترتیب</th><th>وضعیت</th><th>زمان‌بندی</th><th>عملیات</th></tr></thead>
             <tbody>
-              {slides?.length === 0 ? <tr><td colSpan={6} className="muted">اسلایدی ثبت نشده است.</td></tr> : null}
               {slides?.map((slide) => (
                 <tr key={slide.id}>
                   <td><img src={resolveMediaUrl(slide.imageUrl) ?? ""} alt="" width={96} height={54} style={{ objectFit: "cover", borderRadius: 8 }} loading="lazy" /></td>
@@ -246,6 +278,7 @@ export function SlidesView() {
             </tbody>
           </table>
         </div>
+        ) : null}
       </QueryState>
     </>
   );

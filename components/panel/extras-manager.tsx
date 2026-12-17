@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import useSWR from "swr";
 import { Notice } from "@/components/notice";
+import { useToast } from "@/components/toast/toast-provider";
+import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/state-views";
 import { errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate } from "@/lib/fetcher";
 import { formatCount, formatPrice } from "@/lib/format";
@@ -17,11 +19,16 @@ import {
 } from "@/lib/store";
 import "./store.css";
 
-type Feedback = { tone: "success" | "error"; text: string };
 type EditorState = Extra | "new" | null;
 
 export function ExtrasManager() {
-  const { data: dashboard, error: dashboardError, isLoading: isDashboardLoading } = useOwnerDashboard();
+  const toast = useToast();
+  const {
+    data: dashboard,
+    error: dashboardError,
+    isLoading: isDashboardLoading,
+    mutate: mutateDashboard,
+  } = useOwnerDashboard();
   const clubId = dashboard?.clubId ?? null;
 
   const { data: extras, error, isLoading, mutate } = useSWR<Extra[]>(
@@ -30,48 +37,44 @@ export function ExtrasManager() {
   );
 
   const [editor, setEditor] = useState<EditorState>(null);
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  if (dashboardError) return <Notice tone="error">{errorMessage(dashboardError)}</Notice>;
-  if (isDashboardLoading) {
-    return (
-      <p className="muted" role="status">
-        در حال دریافت اطلاعات…
-      </p>
-    );
-  }
+  if (dashboardError) return <ErrorState error={dashboardError} onRetry={() => void mutateDashboard()} />;
+  if (isDashboardLoading) return <ListSkeleton rows={3} label="در حال دریافت اطلاعات باشگاه…" />;
 
   if (clubId === null) {
     return (
-      <div className="empty-state stack-sm">
-        <h2 className="h4">ابتدا باشگاه خود را ثبت کنید</h2>
-        <p className="muted">خدمات جانبی پس از ثبت باشگاه اضافه می‌شوند.</p>
-        <div>
+      <EmptyState
+        title="ابتدا باشگاه خود را ثبت کنید"
+        description="خدمات جانبی مانند اجاره راکت یا نوشیدنی پس از ثبت باشگاه اضافه می‌شوند."
+        action={
           <Link className="btn btn-primary" href="/panel/club">
             ثبت باشگاه
           </Link>
-        </div>
-      </div>
+        }
+      />
     );
   }
 
   const handleSaved = async (text: string) => {
     setEditor(null);
-    setFeedback({ tone: "success", text });
+    toast.success(text);
     await mutate();
   };
 
   const deleteExtra = async (extra: Extra) => {
     if (!window.confirm(`خدمت «${extra.name}» حذف شود؟ رزروهای گذشته حفظ می‌شوند اما دیگر قابل انتخاب نیست.`)) return;
     setDeletingId(extra.id);
-    setFeedback(null);
+    setDeleteError(null);
     try {
       await apiMutate(`clubs/${clubId}/extras/${extra.id}`, undefined, "DELETE");
       await mutate();
-      setFeedback({ tone: "success", text: `خدمت «${extra.name}» حذف شد.` });
+      toast.success(`خدمت «${extra.name}» حذف شد.`);
     } catch (caught) {
-      setFeedback({ tone: "error", text: errorMessage(caught) });
+      const message = errorMessage(caught);
+      setDeleteError(message);
+      toast.error(message);
     } finally {
       setDeletingId(null);
     }
@@ -91,13 +94,9 @@ export function ExtrasManager() {
         </button>
       </div>
 
-      {feedback ? <Notice tone={feedback.tone}>{feedback.text}</Notice> : null}
-      {error ? <Notice tone="error">{errorMessage(error)}</Notice> : null}
-      {isLoading ? (
-        <p className="muted" role="status">
-          در حال دریافت خدمات…
-        </p>
-      ) : null}
+      {deleteError ? <Notice tone="error">{deleteError}</Notice> : null}
+      {error ? <ErrorState error={error} onRetry={() => void mutate()} /> : null}
+      {isLoading ? <ListSkeleton rows={3} label="در حال دریافت خدمات…" /> : null}
 
       {editor !== null ? (
         <ExtraForm
@@ -109,10 +108,16 @@ export function ExtrasManager() {
         />
       ) : null}
 
-      {extras && extras.length === 0 && editor === null ? (
-        <div className="empty-state">
-          <p className="muted">هنوز خدمت جانبی ثبت نکرده‌اید.</p>
-        </div>
+      {extras && extras.length === 0 && editor === null && !error ? (
+        <EmptyState
+          title="هنوز خدمت جانبی ثبت نکرده‌اید"
+          description="خدمات جانبی هنگام رزرو به مشتریان نمایش داده می‌شوند؛ مثلاً اجاره‌ی راکت، توپ یا نوشیدنی."
+          action={
+            <button type="button" className="btn btn-primary" onClick={() => setEditor("new")}>
+              افزودن اولین خدمت
+            </button>
+          }
+        />
       ) : null}
 
       {extras && extras.length > 0 ? (

@@ -4,7 +4,9 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import useSWR, { mutate } from "swr";
 import { Notice } from "@/components/notice";
-import { ApiError, errorMessage } from "@/lib/errors";
+import { useToast } from "@/components/toast/toast-provider";
+import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/state-views";
+import { errorMessage, isUnauthorizedError } from "@/lib/errors";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { formatDateTime, parseApiDateTime } from "@/lib/format";
 
@@ -41,24 +43,28 @@ function feedbackStatusTone(status: number): string {
 }
 
 function FeedbackForm({ signedIn }: { signedIn: boolean }) {
+  const toast = useToast();
   const [type, setType] = useState<number>(1);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ subject?: string; message?: string }>({});
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (subject.trim() === "" || message.trim() === "") {
-      setSuccess(null);
-      setError("موضوع و متن بازخورد را وارد کنید.");
+    const nextErrors: { subject?: string; message?: string } = {};
+    if (subject.trim() === "") nextErrors.subject = "موضوع را وارد کنید.";
+    if (message.trim() === "") nextErrors.message = "متن بازخورد را وارد کنید.";
+    if (nextErrors.subject || nextErrors.message) {
+      setFieldErrors(nextErrors);
+      setError(null);
       return;
     }
 
     setIsSubmitting(true);
     setError(null);
-    setSuccess(null);
+    setFieldErrors({});
     try {
       const result = await apiMutate<{ message: string }>("feedback", {
         type,
@@ -67,17 +73,19 @@ function FeedbackForm({ signedIn }: { signedIn: boolean }) {
       });
       setSubject("");
       setMessage("");
-      setSuccess(result?.message ?? "بازخورد شما ثبت شد.");
+      toast.success(result?.message ?? "بازخورد شما ثبت شد.");
       await mutate(MY_FEEDBACK_KEY);
     } catch (caught) {
-      setError(errorMessage(caught));
+      const text = errorMessage(caught);
+      setError(text);
+      toast.error(text);
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <section className="panel form-stack" aria-labelledby="feedback-form-title">
+    <section id="feedback-form" className="panel form-stack" aria-labelledby="feedback-form-title">
       <h2 id="feedback-form-title" className="h3">ارسال بازخورد</h2>
       <p className="muted small">
         پیشنهادها، خطاها و شکایت‌های خود را برای ما بنویسید؛ پاسخ به‌صورت اعلان برای شما ارسال می‌شود.
@@ -91,7 +99,6 @@ function FeedbackForm({ signedIn }: { signedIn: boolean }) {
 
       <form className="form-stack fb-form" onSubmit={handleSubmit} noValidate>
         {error ? <Notice tone="error">{error}</Notice> : null}
-        {success ? <Notice tone="success">{success}</Notice> : null}
 
         <div className="form-grid">
           <div className="field">
@@ -112,9 +119,14 @@ function FeedbackForm({ signedIn }: { signedIn: boolean }) {
               maxLength={200}
               required
               value={subject}
-              onChange={(event) => setSubject(event.target.value)}
+              onChange={(event) => { setSubject(event.target.value); if (fieldErrors.subject) setFieldErrors((current) => ({ ...current, subject: undefined })); }}
               placeholder="خلاصه‌ای از موضوع"
+              aria-invalid={fieldErrors.subject ? true : undefined}
+              aria-describedby={fieldErrors.subject ? "feedback-subject-error" : undefined}
             />
+            {fieldErrors.subject ? (
+              <span id="feedback-subject-error" className="small admin-error" role="alert">{fieldErrors.subject}</span>
+            ) : null}
           </div>
         </div>
 
@@ -125,15 +137,21 @@ function FeedbackForm({ signedIn }: { signedIn: boolean }) {
             maxLength={4000}
             required
             value={message}
-            onChange={(event) => setMessage(event.target.value)}
+            onChange={(event) => { setMessage(event.target.value); if (fieldErrors.message) setFieldErrors((current) => ({ ...current, message: undefined })); }}
             placeholder="شرح کامل پیشنهاد، خطا یا شکایت"
+            aria-invalid={fieldErrors.message ? true : undefined}
+            aria-describedby={fieldErrors.message ? "feedback-message-error" : undefined}
           />
+          {fieldErrors.message ? (
+            <span id="feedback-message-error" className="small admin-error" role="alert">{fieldErrors.message}</span>
+          ) : null}
         </div>
 
         <div className="row">
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+          <button type="submit" className="btn btn-primary" disabled={isSubmitting || !signedIn}>
             {isSubmitting ? "در حال ارسال…" : "ارسال بازخورد"}
           </button>
+          {!signedIn ? <span className="muted small">برای ارسال ابتدا وارد حساب خود شوید.</span> : null}
         </div>
       </form>
     </section>
@@ -141,22 +159,36 @@ function FeedbackForm({ signedIn }: { signedIn: boolean }) {
 }
 
 function MyFeedback() {
-  const { data, error, isLoading } = useSWR<FeedbackItem[]>(MY_FEEDBACK_KEY, apiFetcher);
+  const { data, error, isLoading, mutate: reload } = useSWR<FeedbackItem[]>(MY_FEEDBACK_KEY, apiFetcher);
 
   return (
     <section className="stack-sm" aria-labelledby="my-feedback-title">
       <h2 id="my-feedback-title" className="h3">بازخوردهای من</h2>
 
-      {isLoading ? <p className="muted" role="status">در حال بارگذاری…</p> : null}
-      {error instanceof ApiError && error.status === 401 ? (
-        <p className="muted">برای دیدن بازخوردهای خود <Link href="/login?next=/support">وارد شوید</Link>.</p>
+      {isLoading ? <ListSkeleton rows={2} label="در حال بارگذاری بازخوردها…" /> : null}
+      {isUnauthorizedError(error) ? (
+        <EmptyState
+          title="برای دیدن بازخوردهای خود وارد شوید"
+          description="پس از ورود، همه‌ی بازخوردهای ارسالی و پاسخ‌های پشتیبانی اینجا نمایش داده می‌شوند."
+          action={
+            <Link className="btn btn-primary" href="/login?next=/support">
+              ورود به حساب
+            </Link>
+          }
+        />
       ) : null}
-      {error && !(error instanceof ApiError && error.status === 401) ? (
-        <Notice tone="error">{errorMessage(error)}</Notice>
-      ) : null}
+      {error && !isUnauthorizedError(error) ? <ErrorState error={error} onRetry={() => void reload()} /> : null}
 
       {data && data.length === 0 ? (
-        <p className="muted">هنوز بازخوردی ثبت نکرده‌اید.</p>
+        <EmptyState
+          title="هنوز بازخوردی ثبت نکرده‌اید"
+          description="پیشنهاد یا مشکلی دارید؟ فرم بالا را پر کنید؛ پاسخ پشتیبانی برایتان اعلان می‌شود."
+          action={
+            <a className="btn btn-ghost" href="#feedback-form">
+              ارسال اولین بازخورد
+            </a>
+          }
+        />
       ) : null}
 
       {data && data.length > 0 ? (

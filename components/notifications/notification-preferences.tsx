@@ -3,48 +3,60 @@
 import { useEffect, useState } from "react";
 import useSWR, { mutate } from "swr";
 import { Notice } from "@/components/notice";
+import { useToast } from "@/components/toast/toast-provider";
+import { ErrorState, ListSkeleton } from "@/components/ui/state-views";
 import { errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate } from "@/lib/fetcher";
 import { notificationsKeys, type NotificationPreferences } from "@/lib/notifications";
 import "./notifications.css";
 
 export function NotificationPreferences() {
-  const { data, error, isLoading } = useSWR<NotificationPreferences>(notificationsKeys.preferences, apiFetcher);
+  const toast = useToast();
+  const { data, error, isLoading, mutate: reload } = useSWR<NotificationPreferences>(notificationsKeys.preferences, apiFetcher);
 
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
+  const [quietError, setQuietError] = useState<string | null>(null);
 
   // پس از بارگذاری، یک‌بار مقادیر فرم با مقادیر سرور هم‌گام می‌شوند
   useEffect(() => {
     if (data) setPrefs(data);
   }, [data]);
 
-  if (isLoading) return <p className="muted" role="status">در حال بارگذاری تنظیمات…</p>;
-  if (error) return <Notice tone="error">{errorMessage(error)}</Notice>;
+  if (isLoading) return <ListSkeleton rows={3} label="در حال بارگذاری تنظیمات…" />;
+  if (error) return <ErrorState error={error} onRetry={() => void reload()} />;
   if (!prefs) return null;
 
   function update<K extends keyof NotificationPreferences>(key: K, value: NotificationPreferences[K]) {
+    if (key === "quietHoursStart" || key === "quietHoursEnd") setQuietError(null);
     setPrefs((current) => (current === null ? current : { ...current, [key]: value }));
   }
 
   async function save() {
     if (!prefs) return;
-    setIsSaving(true);
-    setMessage(null);
     setErrorText(null);
+    setQuietError(null);
+    const start = prefs.quietHoursStart || "";
+    const end = prefs.quietHoursEnd || "";
+    if ((start && !end) || (!start && end)) {
+      setQuietError("شروع و پایان ساعات سکوت را هر دو وارد کنید.");
+      return;
+    }
+    setIsSaving(true);
     try {
       await apiMutate("notifications/preferences", {
         pushEnabled: prefs.pushEnabled,
         emailEnabled: prefs.emailEnabled,
-        quietHoursStart: prefs.quietHoursStart || null,
-        quietHoursEnd: prefs.quietHoursEnd || null,
+        quietHoursStart: start || null,
+        quietHoursEnd: end || null,
       }, "PUT");
-      setMessage("تنظیمات اعلان‌ها ذخیره شد.");
+      toast.success("تنظیمات اعلان‌ها ذخیره شد.");
       await mutate(notificationsKeys.preferences);
     } catch (caught) {
-      setErrorText(errorMessage(caught));
+      const message = errorMessage(caught);
+      setErrorText(message);
+      toast.error(message);
     } finally {
       setIsSaving(false);
     }
@@ -54,7 +66,6 @@ export function NotificationPreferences() {
     <section className="panel stack-sm" aria-labelledby="notif-prefs-title">
       <h2 id="notif-prefs-title" className="h3">تنظیمات اعلان‌ها</h2>
 
-      {message ? <Notice tone="success">{message}</Notice> : null}
       {errorText ? <Notice tone="error">{errorText}</Notice> : null}
 
       <div className="pref-grid">
@@ -98,6 +109,8 @@ export function NotificationPreferences() {
               value={prefs.quietHoursStart ?? ""}
               onChange={(event) => update("quietHoursStart", event.target.value || null)}
               aria-labelledby="pref-quiet-label"
+              aria-invalid={quietError ? true : undefined}
+              aria-describedby={quietError ? "pref-quiet-error" : undefined}
             />
             <span aria-hidden="true">تا</span>
             <label className="sr-only" htmlFor="pref-quiet-end">پایان ساعات سکوت</label>
@@ -107,10 +120,19 @@ export function NotificationPreferences() {
               dir="ltr"
               value={prefs.quietHoursEnd ?? ""}
               onChange={(event) => update("quietHoursEnd", event.target.value || null)}
+              aria-labelledby="pref-quiet-label"
+              aria-invalid={quietError ? true : undefined}
+              aria-describedby={quietError ? "pref-quiet-error" : undefined}
             />
           </span>
         </div>
       </div>
+
+      {quietError ? (
+        <p id="pref-quiet-error" className="small admin-error" role="alert">
+          {quietError}
+        </p>
+      ) : null}
 
       <div className="row">
         <button type="button" className="btn btn-primary" onClick={save} disabled={isSaving}>

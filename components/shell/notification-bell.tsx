@@ -7,7 +7,7 @@ import { apiFetcher, proxyPath } from "@/lib/fetcher";
 
 // زنگ اعلان‌ها: تعداد خوانده‌نشده را هر ۶۰ ثانیه به‌روز می‌کند و به صفحه‌ی اعلان‌ها وصل است.
 export function NotificationBell() {
-  const { data } = useSWR<{ count: number }>(proxyPath("notifications/unread-count"), apiFetcher, {
+  const { data, isLoading, error } = useSWR<{ count: number }>(proxyPath("notifications/unread-count"), apiFetcher, {
     refreshInterval: 60_000,
     revalidateOnFocus: true,
   });
@@ -15,7 +15,19 @@ export function NotificationBell() {
   const count = data?.count ?? 0;
 
   return (
-    <Link href="/notifications" className="icon-btn bell-btn" aria-label={count > 0 ? `اعلان‌ها (${count} خوانده‌نشده)` : "اعلان‌ها"}>
+    <Link
+      href="/notifications"
+      className="icon-btn bell-btn"
+      aria-busy={isLoading || undefined}
+      title={error ? "شمارنده‌ی اعلان‌ها در دسترس نیست" : undefined}
+      aria-label={
+        error
+          ? "اعلان‌ها (شمارنده در دسترس نیست)"
+          : count > 0
+            ? `اعلان‌ها (${count} خوانده‌نشده)`
+            : "اعلان‌ها"
+      }
+    >
       <Icon name="bell" />
       {count > 0 ? (
         <span className="bell-badge" aria-hidden="true">

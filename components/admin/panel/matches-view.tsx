@@ -12,10 +12,10 @@ const PAGE_SIZE = 20;
 
 function MatchDetail({ id }: { id: number }) {
   const run = useAdminMutation("matches");
-  const { data, error, isLoading } = useSWR<AdminMatchDetail>(proxyPath(`admin/matches/${id}`), apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<AdminMatchDetail>(proxyPath(`admin/matches/${id}`), apiFetcher);
 
   return (
-    <QueryState isLoading={isLoading} error={error}>
+    <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
       {data ? (
         <div className="admin-detail">
           <table className="admin-mini-table">
@@ -60,7 +60,7 @@ export function MatchesView() {
   const [openId, setOpenId] = useState<number | null>(null);
 
   const key = proxyPath(`admin/matches${toQuery({ status, active, q, page, pageSize: PAGE_SIZE })}`);
-  const { data, error, isLoading } = useSWR<Paged<AdminMatchRow>>(key, apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<Paged<AdminMatchRow>>(key, apiFetcher);
 
   return (
     <>
@@ -82,7 +82,7 @@ export function MatchesView() {
         </div>
       </Toolbar>
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th>#</th><th>عنوان</th><th>سازنده</th><th>باشگاه</th><th>زمان</th><th>بازیکنان</th><th>وضعیت</th><th /></tr></thead>

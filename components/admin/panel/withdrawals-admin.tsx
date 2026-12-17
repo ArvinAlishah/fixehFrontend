@@ -138,7 +138,7 @@ function RejectForm({ item, onDone, onError }: { item: PendingWithdrawal; onDone
 }
 
 export function WithdrawalsAdmin() {
-  const { data, error, isLoading } = useSWR<PendingWithdrawal[]>(LIST_KEY, apiFetcher, { shouldRetryOnError: false });
+  const { data, error, isLoading, mutate: reload } = useSWR<PendingWithdrawal[]>(LIST_KEY, apiFetcher, { shouldRetryOnError: false });
 
   const [paidOpenId, setPaidOpenId] = useState<number | null>(null);
   const [rejectOpenId, setRejectOpenId] = useState<number | null>(null);
@@ -154,7 +154,7 @@ export function WithdrawalsAdmin() {
 
       {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void reload()}>
         {data && data.length === 0 ? <p className="admin-empty">درخواست برداشت بازی در صف نیست.</p> : null}
         <ul className="admin-list">
           {data?.map((item) => {

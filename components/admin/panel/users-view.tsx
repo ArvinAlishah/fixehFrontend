@@ -17,7 +17,7 @@ function UserDetail({ user }: { user: AdminUserRow }) {
   const run = useAdminMutation("users");
   const [role, setRole] = useState("Player");
   const [message, setMessage] = useState<string | null>(null);
-  const { data, error, isLoading } = useSWR<AdminUserOverview>(proxyPath(`admin/users/${user.id}`), apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<AdminUserOverview>(proxyPath(`admin/users/${user.id}`), apiFetcher);
 
   async function roleAction(method: "POST" | "DELETE", name: string) {
     setMessage(null);
@@ -30,7 +30,7 @@ function UserDetail({ user }: { user: AdminUserRow }) {
   }
 
   return (
-    <QueryState isLoading={isLoading} error={error}>
+    <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
       {data ? (
         <div className="admin-detail">
           <dl>
@@ -76,7 +76,7 @@ export function UsersView() {
   const [openId, setOpenId] = useState<number | null>(null);
 
   const key = proxyPath(`admin/users${toQuery({ q, page, pageSize: PAGE_SIZE })}`);
-  const { data, error, isLoading } = useSWR<Paged<AdminUserRow>>(key, apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<Paged<AdminUserRow>>(key, apiFetcher);
 
   return (
     <>
@@ -85,7 +85,7 @@ export function UsersView() {
         <div className="field"><label htmlFor="u-q">جستجو</label><input id="u-q" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="نام یا موبایل" /></div>
       </Toolbar>
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th>#</th><th>نام</th><th>موبایل</th><th>نقش‌ها</th><th>وضعیت</th><th /></tr></thead>

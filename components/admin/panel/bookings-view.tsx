@@ -13,10 +13,10 @@ const CANCELABLE = new Set([1, 2]);
 
 function BookingDetail({ id }: { id: number }) {
   const run = useAdminMutation("bookings");
-  const { data, error, isLoading } = useSWR<AdminBookingDetail>(proxyPath(`admin/bookings/${id}`), apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<AdminBookingDetail>(proxyPath(`admin/bookings/${id}`), apiFetcher);
 
   return (
-    <QueryState isLoading={isLoading} error={error}>
+    <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
       {data ? (
         <div className="admin-detail">
           <dl>
@@ -55,7 +55,7 @@ export function BookingsView() {
   const [openId, setOpenId] = useState<number | null>(null);
 
   const key = proxyPath(`admin/bookings${toQuery({ status, q, page, pageSize: PAGE_SIZE })}`);
-  const { data, error, isLoading } = useSWR<Paged<AdminBookingRow>>(key, apiFetcher);
+  const { data, error, isLoading, mutate } = useSWR<Paged<AdminBookingRow>>(key, apiFetcher);
 
   return (
     <>
@@ -71,7 +71,7 @@ export function BookingsView() {
         </div>
       </Toolbar>
 
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th>#</th><th>باشگاه / زمین</th><th>زمان بازی</th><th>رزروکننده</th><th>مبلغ</th><th>نوع</th><th>وضعیت</th><th /></tr></thead>

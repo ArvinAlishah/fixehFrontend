@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AppShell } from "@/components/shell/app-shell";
+import { ToastProvider } from "@/components/toast/toast-provider";
 import { isSignedIn } from "@/lib/session";
 import "./globals.css";
 
@@ -41,7 +42,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a href="#main" className="skip-link">
           رفتن به محتوای اصلی
         </a>
-        <AppShell isSignedIn={signedIn}>{children}</AppShell>
+        <ToastProvider>
+          <AppShell isSignedIn={signedIn}>{children}</AppShell>
+        </ToastProvider>
       </body>
     </html>
   );

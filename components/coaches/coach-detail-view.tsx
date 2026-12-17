@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import useSWR, { mutate } from "swr";
 import { Notice } from "@/components/notice";
-import { errorMessage } from "@/lib/errors";
+import { useToast } from "@/components/toast/toast-provider";
+import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/state-views";
+import { ApiError, errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { formatCount, formatDateTime, formatPrice, parseApiDateTime } from "@/lib/format";
 import type { CoachDetail } from "@/lib/coaches";
@@ -11,26 +14,47 @@ import { CoachAvatar } from "./coach-list";
 import "./coaches.css";
 
 export function CoachDetailView({ id }: { id: number }) {
+  const toast = useToast();
   const key = proxyPath(`coaches/${id}`);
-  const { data, error, isLoading } = useSWR<CoachDetail>(key, apiFetcher);
+  const { data, error, isLoading, mutate: reload } = useSWR<CoachDetail>(key, apiFetcher);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [rating, setRating] = useState("5");
   const [comment, setComment] = useState("");
 
-  if (isLoading) return <p className="muted" role="status">در حال دریافت اطلاعات…</p>;
-  if (error) return <Notice tone="error">{errorMessage(error)}</Notice>;
+  if (isLoading) {
+    return (
+      <div className="detail-layout">
+        <div className="detail-main"><ListSkeleton rows={4} label="در حال دریافت اطلاعات مربی…" /></div>
+        <div className="detail-aside"><ListSkeleton rows={2} label="در حال دریافت اطلاعات مربی…" /></div>
+      </div>
+    );
+  }
+  if (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return (
+        <EmptyState
+          title="این مربی پیدا نشد"
+          description="ممکن است پروفایل حذف شده یا هنوز تأیید نشده باشد."
+          action={<Link className="btn btn-primary" href="/coaches">بازگشت به فهرست مربیان</Link>}
+        />
+      );
+    }
+    return <ErrorState error={error} onRetry={() => void reload()} />;
+  }
   if (!data) return null;
 
   async function act(run: () => Promise<unknown>, success: string) {
     setBusy(true);
-    setMessage(null);
+    setActionError(null);
     try {
       await run();
       await mutate(key);
-      setMessage({ tone: "success", text: success });
+      toast.success(success);
     } catch (e) {
-      setMessage({ tone: "error", text: errorMessage(e) });
+      const message = errorMessage(e);
+      setActionError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -57,7 +81,9 @@ export function CoachDetailView({ id }: { id: number }) {
 
         <section className="stack-sm" aria-labelledby="coach-reviews">
           <h2 id="coach-reviews" className="h3">نظرات</h2>
-          {data.reviews.length === 0 ? <p className="muted">هنوز نظری ثبت نشده است.</p> : (
+          {data.reviews.length === 0 ? (
+            <p className="muted">هنوز نظری ثبت نشده است.{data.isStudent ? " اولین نظر را شما ثبت کنید." : ""}</p>
+          ) : (
             <ul className="stack-sm">
               {data.reviews.map((r, i) => (
                 <li key={i} className="panel"><p className="b small">{r.playerName} <span className="muted">★ {formatCount(r.rating)}</span></p>{r.comment ? <p>{r.comment}</p> : null}</li>
@@ -81,7 +107,7 @@ export function CoachDetailView({ id }: { id: number }) {
       <aside className="detail-aside stack" aria-label="رزرو و عضویت">
         <div className="panel stack-sm">
           <p className="b">{formatPrice(card.hourlyRate)} <span className="muted small">در ساعت</span></p>
-          {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
+          {actionError ? <Notice tone="error">{actionError}</Notice> : null}
           {data.isStudent
             ? <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act(() => apiMutate(`coaches/${id}/enroll`, undefined, "DELETE"), "از دانش‌آموزان این مربی خارج شدید.")}>ترک مربی</button>
             : <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act(() => apiMutate(`coaches/${id}/enroll`), "شما دانش‌آموز این مربی شدید.")}>دانش‌آموز این مربی شو</button>}

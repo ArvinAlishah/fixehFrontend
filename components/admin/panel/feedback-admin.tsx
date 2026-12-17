@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import useSWR, { mutate } from "swr";
-import { Notice } from "@/components/notice";
+import { useToast } from "@/components/toast/toast-provider";
+import { EmptyState } from "@/components/ui/state-views";
 import { errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { formatDateTime, parseApiDateTime } from "@/lib/format";
@@ -106,17 +107,24 @@ function ResolveForm({ item, onDone }: { item: FeedbackItem; onDone: () => void 
 }
 
 export function FeedbackAdmin() {
+  const toast = useToast();
   const [status, setStatus] = useState("");
   const [type, setType] = useState("");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<number | null>(null);
-  const [doneId, setDoneId] = useState<number | null>(null);
 
   const key = proxyPath(`admin/feedback${toQuery({ status, type, page, pageSize: PAGE_SIZE })}`);
-  const { data, error, isLoading } = useSWR<Paged<FeedbackItem>>(key, apiFetcher);
+  const { data, error, isLoading, mutate: reload } = useSWR<Paged<FeedbackItem>>(key, apiFetcher);
+  const hasFilters = status !== "" || type !== "" || page > 1;
 
   function refresh() {
     return mutate(key);
+  }
+
+  function clearFilters() {
+    setStatus("");
+    setType("");
+    setPage(1);
   }
 
   return (
@@ -145,54 +153,71 @@ export function FeedbackAdmin() {
         </div>
       </Toolbar>
 
-      <QueryState isLoading={isLoading} error={error}>
-        {data && data.items.length === 0 ? <p className="admin-empty">بازخوردی با این فیلترها پیدا نشد.</p> : null}
-        <ul className="admin-list">
-          {data?.items.map((item) => {
-            const typeMeta = FEEDBACK_TYPE[item.type] ?? { label: item.typeText, tone: "badge-neutral" };
-            const statusMeta = FEEDBACK_STATUS[item.status] ?? { label: item.statusText, tone: "badge-neutral" };
-            return (
-              <li key={item.id} className="admin-row">
-                <div className="admin-row-main">
-                  <div className="admin-row-actions">
-                    <h2 className="admin-row-title">{item.subject}</h2>
-                    <span className={`badge ${typeMeta.tone}`}>{typeMeta.label}</span>
-                    <span className={`badge ${statusMeta.tone}`}>{statusMeta.label}</span>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void reload()}>
+        {data && data.items.length === 0 ? (
+          <EmptyState
+            title={hasFilters ? "بازخوردی با این فیلترها پیدا نشد" : "هنوز بازخوردی ثبت نشده است"}
+            description={
+              hasFilters
+                ? "فیلترها را تغییر دهید یا بعداً دوباره سر بزنید."
+                : "بازخوردهای کاربران پس از ارسال در این فهرست نمایش داده می‌شوند."
+            }
+            action={
+              hasFilters ? (
+                <button type="button" className="btn btn-ghost" onClick={clearFilters}>
+                  پاک کردن فیلترها
+                </button>
+              ) : undefined
+            }
+          />
+        ) : null}
+        {data && data.items.length > 0 ? (
+          <ul className="admin-list">
+            {data.items.map((item) => {
+              const typeMeta = FEEDBACK_TYPE[item.type] ?? { label: item.typeText, tone: "badge-neutral" };
+              const statusMeta = FEEDBACK_STATUS[item.status] ?? { label: item.statusText, tone: "badge-neutral" };
+              return (
+                <li key={item.id} className="admin-row">
+                  <div className="admin-row-main">
+                    <div className="admin-row-actions">
+                      <h2 className="admin-row-title">{item.subject}</h2>
+                      <span className={`badge ${typeMeta.tone}`}>{typeMeta.label}</span>
+                      <span className={`badge ${statusMeta.tone}`}>{statusMeta.label}</span>
+                    </div>
+                    <p className="admin-row-meta">{formatDateTime(parseApiDateTime(item.createdAt))}</p>
+                    <p className="admin-row-meta" style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
+                    {item.adminResponse ? (
+                      <p className="admin-row-meta">
+                        <strong>پاسخ قبلی:</strong> {item.adminResponse}
+                      </p>
+                    ) : null}
+                    {item.resolvedAt ? (
+                      <p className="admin-row-meta">زمان بستن: {formatDateTime(parseApiDateTime(item.resolvedAt))}</p>
+                    ) : null}
                   </div>
-                  <p className="admin-row-meta">{formatDateTime(parseApiDateTime(item.createdAt))}</p>
-                  <p className="admin-row-meta" style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
-                  {item.adminResponse ? (
-                    <p className="admin-row-meta">
-                      <strong>پاسخ قبلی:</strong> {item.adminResponse}
-                    </p>
-                  ) : null}
-                  {item.resolvedAt ? (
-                    <p className="admin-row-meta">زمان بستن: {formatDateTime(parseApiDateTime(item.resolvedAt))}</p>
-                  ) : null}
-                </div>
 
-                <div className="admin-row-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
-                  {doneId === item.id ? <Notice tone="success">پاسخ ثبت شد.</Notice> : null}
-                  {openId === item.id ? (
-                    <ResolveForm
-                      item={item}
-                      onDone={() => {
-                        setOpenId(null);
-                        setDoneId(item.id);
-                        void refresh();
-                      }}
-                    />
-                  ) : (
-                    <button type="button" className="btn btn-ghost" onClick={() => { setOpenId(item.id); setDoneId(null); }}>
-                      پاسخ / تغییر وضعیت
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        {data ? <Pager page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} /> : null}
+                  <div className="admin-row-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
+                    {openId === item.id ? (
+                      <ResolveForm
+                        item={item}
+                        onDone={() => {
+                          setOpenId(null);
+                          toast.success("پاسخ ثبت شد.");
+                          void refresh();
+                        }}
+                      />
+                    ) : (
+                      <button type="button" className="btn btn-ghost" onClick={() => setOpenId(item.id)}>
+                        پاسخ / تغییر وضعیت
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {data && data.items.length > 0 ? <Pager page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} /> : null}
       </QueryState>
     </>
   );

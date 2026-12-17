@@ -83,8 +83,8 @@ Goal: the six missing feature surfaces match frontend types 1:1.
 
 ## Phase 3: Frontend resilience for the new surfaces
 Goal: no screen crashes on empty/error backend responses.
-- [ ] Empty/error/permission states for notifications, slides, extras, feedback, coaches views
-- [ ] Persian inline errors and toasts consistent with action vocabulary
+- [x] Empty/error/permission states for notifications, slides, extras, feedback, coaches views
+- [x] Persian inline errors and toasts consistent with action vocabulary
 - Acceptance: with the backend feature controllers disabled, panels show invitations to act,
   never unhandled 404/500.
 

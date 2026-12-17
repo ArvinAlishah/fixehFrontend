@@ -8,12 +8,12 @@ import type { AdminDashboard } from "@/lib/admin-panel";
 import { PageHead, QueryState, StatCard } from "./admin-ui";
 
 export function DashboardView() {
-  const { data, error, isLoading } = useSWR<AdminDashboard>(proxyPath("admin/dashboard"), apiFetcher, { refreshInterval: 60_000 });
+  const { data, error, isLoading, mutate } = useSWR<AdminDashboard>(proxyPath("admin/dashboard"), apiFetcher, { refreshInterval: 60_000 });
 
   return (
     <>
       <PageHead title="داشبورد مدیریت" subtitle={<>نمای کلی سایت؛ هر <span dir="ltr">۶۰</span> ثانیه خودکار به‌روز می‌شود</>} />
-      <QueryState isLoading={isLoading} error={error}>
+      <QueryState isLoading={isLoading} error={error} onRetry={() => void mutate()}>
         {data ? (
           <>
             <h2 className="h4">نیازمند اقدام شما</h2>
