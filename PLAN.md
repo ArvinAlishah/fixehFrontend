@@ -73,12 +73,12 @@ Goal: every Priority-1 mismatch gone on both sides.
 
 ## Phase 2: Priority-2 feature controllers (backend)
 Goal: the six missing feature surfaces match frontend types 1:1.
-- [ ] `NotificationsController` (list, unread-count, read, read-all, preferences)
-- [ ] `HomeSlidesController` (public GET + admin CRUD)
-- [ ] `ClubExtrasController` (entity + migration + CRUD, booking/order integration)
-- [ ] `FeedbackController` (POST, me, admin list/resolve)
-- [ ] `CoachesController` (coaches, me, slots, reviews, enroll, students, admin)
-- [ ] Admin console endpoints (dashboard, clubs, courts, bookings, matches, audit)
+- [x] `NotificationsController` (list, unread-count, read, read-all, preferences)
+- [x] `HomeSlidesController` (public GET + admin CRUD)
+- [x] `ClubExtrasController` (entity + migration + CRUD, booking/order integration)
+- [x] `FeedbackController` (POST, me, admin list/resolve)
+- [x] `CoachesController` (coaches, me, slots, reviews, enroll, students, admin)
+- [x] Admin console endpoints (dashboard, clubs, courts, bookings, matches, audit)
 - Acceptance: every admin panel view and notification UI loads real data without 404s.
 
 ## Phase 3: Frontend resilience for the new surfaces
