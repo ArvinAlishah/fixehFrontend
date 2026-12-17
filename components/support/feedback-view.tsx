@@ -148,10 +148,15 @@ function FeedbackForm({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="row">
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting || !signedIn}>
-            {isSubmitting ? "در حال ارسال…" : "ارسال بازخورد"}
-          </button>
-          {!signedIn ? <span className="muted small">برای ارسال ابتدا وارد حساب خود شوید.</span> : null}
+          {signedIn ? (
+            <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+              {isSubmitting ? "در حال ارسال…" : "ارسال بازخورد"}
+            </button>
+          ) : (
+            <Link className="btn btn-primary" href="/login?next=/support">
+              ورود برای ارسال
+            </Link>
+          )}
         </div>
       </form>
     </section>

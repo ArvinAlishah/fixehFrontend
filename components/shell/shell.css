@@ -164,8 +164,8 @@ body .btn-brand { background: var(--brand-bg); color: #fff; box-shadow: var(--sh
 body .btn-brand:hover { opacity: .9; }
 body .btn-brand:active { transform: scale(.98); }
 html:not(.dark) body .btn-brand { background: #1d1d1f; }
-body .btn-primary { background: #10b981; }
-body .btn-primary:hover:not(:disabled) { background: #059669; }
+body .btn-primary { background: var(--primary-strong); }
+body .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 body .btn-ghost { background: var(--surface-muted); border-color: transparent; }
 body .btn-ghost:hover:not(:disabled) { background: var(--surface-muted); opacity: .8; }
 body .btn-danger { background: var(--danger-soft); border-color: transparent; }

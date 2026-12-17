@@ -8,6 +8,7 @@
   --line: #e5e5ea;
   --primary: #059669;
   --primary-strong: #047857;
+  --primary-hover: #065f46;
   --primary-soft: rgb(16 185 129 / 0.12);
   --link: #047857;
   --hero: #1d1d1f;
@@ -291,12 +292,12 @@ select {
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--primary-strong);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-strong);
+  background: var(--primary-hover);
 }
 
 .btn-ghost {
