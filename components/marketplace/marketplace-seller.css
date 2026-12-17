@@ -3,9 +3,9 @@
 .seller-form .field textarea {
   min-height: 130px;
   padding: 8px 12px;
-  border: 1px solid #c4cfc8;
-  border-radius: var(--radius-sm, 8px);
-  background: var(--surface, #fff);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   width: 100%;
   resize: vertical;
   font: inherit;
@@ -23,13 +23,13 @@
   min-height: 44px;
   cursor: pointer;
   font-weight: 600;
-  color: var(--ink-soft, inherit);
+  color: var(--ink-soft);
 }
 
 .seller-check input {
   width: 20px;
   height: 20px;
-  accent-color: var(--primary, #0f766e);
+  accent-color: var(--primary);
   cursor: pointer;
 }
 
@@ -39,9 +39,9 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px dashed #c4cfc8;
-  border-radius: var(--radius-sm, 8px);
-  background: var(--surface-muted, transparent);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
 }
 
 /* ردیف آگهی در «آگهی‌های من» */
@@ -49,9 +49,9 @@
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--line, #e5e7eb);
-  border-radius: var(--radius, 12px);
-  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .seller-item-head {
@@ -73,14 +73,14 @@
   width: 56px;
   height: 56px;
   flex-shrink: 0;
-  border-radius: var(--radius-sm, 8px);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  background: var(--surface-muted, #eef2ef);
+  background: var(--surface-muted);
   display: grid;
   place-items: center;
   font-weight: 700;
   font-size: 1.2rem;
-  color: var(--ink-soft, #5b6b62);
+  color: var(--ink-soft);
 }
 
 .seller-item-thumb img {

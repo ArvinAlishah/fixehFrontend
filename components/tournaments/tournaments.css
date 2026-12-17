@@ -28,7 +28,7 @@
   aspect-ratio: 21 / 9;
   width: 100%;
   object-fit: cover;
-  background: linear-gradient(135deg, var(--primary-soft), #cfe9df);
+  background: linear-gradient(135deg, var(--primary-soft), var(--surface-muted));
 }
 
 .tournament-hero-body {
@@ -178,7 +178,7 @@
 
 .tournament-standings th,
 .tournament-standings td {
-  text-align: right;
+  text-align: start;
   padding: 8px 10px;
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;

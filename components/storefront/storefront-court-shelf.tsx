@@ -16,8 +16,8 @@ export function CourtShelf({ children, label }: { children: ReactNode; label: st
   return (
     <div className="sf-shelf">
       <div className="sf-shelf-nav">
-        <button type="button" className="icon-btn" onClick={() => scroll(-1)} aria-label="قبلی">›</button>
-        <button type="button" className="icon-btn" onClick={() => scroll(1)} aria-label="بعدی">‹</button>
+        <button type="button" className="icon-btn" onClick={() => scroll(-1)} aria-label="قبلی"><span className="dir-icon dir-icon-forward" aria-hidden="true">‹</span></button>
+        <button type="button" className="icon-btn" onClick={() => scroll(1)} aria-label="بعدی"><span className="dir-icon dir-icon-forward" aria-hidden="true">›</span></button>
       </div>
       <ul className="sf-court-grid sf-shelf-track" ref={ref} aria-label={label}>{children}</ul>
     </div>

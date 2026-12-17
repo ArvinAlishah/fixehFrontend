@@ -90,9 +90,9 @@ Goal: no screen crashes on empty/error backend responses.
 
 ## Phase 4: Night Court Precision design system
 Goal: the visual elevation pass across all screens.
-- [ ] Token file + Persian type/spacing scale applied app-wide
-- [ ] Hero, cards, slot grid, scoreboard polish per the token plan
-- [ ] RTL logical properties, mirrored directional icons, reduced-motion support
+- [x] Token file + Persian type/spacing scale applied app-wide
+- [x] Hero, cards, slot grid, scoreboard polish per the token plan
+- [x] RTL logical properties, mirrored directional icons, reduced-motion support
 - Acceptance: RTL browser checks at 390/768/1280 px with zero console errors, zero horizontal
   overflow, WCAG AA contrast.
 

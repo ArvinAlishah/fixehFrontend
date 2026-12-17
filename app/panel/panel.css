@@ -67,7 +67,7 @@
 .field textarea {
   min-height: 96px;
   padding: 8px 12px;
-  border: 1px solid #c4cfc8;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   resize: vertical;

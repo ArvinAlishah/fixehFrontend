@@ -56,8 +56,8 @@ export function ImageSlider({ images, label, ratio = "16 / 7" }: ImageSliderProp
       {count > 1 ? (
         <>
           <span className="slider-count" aria-hidden="true">{formatCount(index + 1)} / {formatCount(count)}</span>
-          <button type="button" className="slider-btn slider-prev" onClick={() => goTo(index - 1)} aria-label="تصویر قبلی">›</button>
-          <button type="button" className="slider-btn slider-next" onClick={() => goTo(index + 1)} aria-label="تصویر بعدی">‹</button>
+          <button type="button" className="slider-btn slider-prev" onClick={() => goTo(index - 1)} aria-label="تصویر قبلی"><span className="dir-icon dir-icon-forward" aria-hidden="true">‹</span></button>
+          <button type="button" className="slider-btn slider-next" onClick={() => goTo(index + 1)} aria-label="تصویر بعدی"><span className="dir-icon dir-icon-forward" aria-hidden="true">›</span></button>
           <div className="slider-dots">
             {images.map((_, i) => (
               <button key={i} type="button" className="slider-dot" aria-current={i === index} aria-label={`رفتن به تصویر ${formatCount(i + 1)}`} onClick={() => goTo(i)} />

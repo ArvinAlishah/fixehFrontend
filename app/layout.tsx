@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { AppShell } from "@/components/shell/app-shell";
 import { ToastProvider } from "@/components/toast/toast-provider";
 import { isSignedIn } from "@/lib/session";
+import "./tokens.css";
 import "./globals.css";
 
 // فونت وزیرمتن به‌صورت محلی بارگذاری می‌شود (بدون وابستگی به Google Fonts؛ در شبکه‌های محدود هم کار می‌کند).
@@ -13,7 +14,8 @@ const vazirmatn = localFont({
   variable: "--font-vazirmatn",
 });
 
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");var dark=t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(dark){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){}})();`;
+// Night Court Precision is dark-first: dark unless the visitor explicitly chose light.
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");var isDark=t!=="light";if(isDark){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}else{document.documentElement.style.colorScheme="light";}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: {
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f5f7",
+  themeColor: "#0e1116",
   width: "device-width",
   initialScale: 1,
 };

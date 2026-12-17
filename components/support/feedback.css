@@ -4,9 +4,9 @@
   display: grid;
   gap: 8px;
   padding: 16px;
-  border: 1px solid var(--line, #e5e7eb);
-  border-radius: var(--radius, 12px);
-  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .fb-item-head {
@@ -29,9 +29,9 @@
 
 .fb-admin-response {
   padding: 12px;
-  border-inline-start: 3px solid var(--primary, #0f766e);
-  border-radius: var(--radius-sm, 8px);
-  background: var(--surface-muted, #eef2ef);
+  border-inline-start: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
 }
 
 .fb-admin-response strong {
@@ -59,7 +59,7 @@
 }
 
 .fb-list::-webkit-scrollbar-thumb {
-  background: var(--line, #c4cfc8);
+  background: var(--line);
   border-radius: 999px;
 }
 
@@ -67,9 +67,9 @@
 .fb-form .field textarea {
   min-height: 140px;
   padding: 8px 12px;
-  border: 1px solid #c4cfc8;
-  border-radius: var(--radius-sm, 8px);
-  background: var(--surface, #fff);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   width: 100%;
   resize: vertical;
   font: inherit;

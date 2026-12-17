@@ -18,7 +18,7 @@ function errorText(error: unknown): string {
 
 function Stars({ value }: { value: number }) {
   return (
-    <span aria-hidden="true" style={{ color: "#f59e0b", letterSpacing: 2 }}>
+    <span aria-hidden="true" style={{ color: "var(--star)", letterSpacing: 2 }}>
       {"★".repeat(value)}
       <span style={{ opacity: 0.3 }}>{"★".repeat(Math.max(0, 5 - value))}</span>
     </span>

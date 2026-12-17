@@ -13,9 +13,9 @@
   display: grid;
   gap: 0.25rem;
   padding: 1.5rem;
-  border-radius: var(--radius, 1rem);
-  background: var(--primary, #0f766e);
-  color: var(--primary-foreground, #ffffff);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .wallet-hero strong {
@@ -41,10 +41,10 @@
   align-content: start;
   gap: 0.75rem;
   padding: 1.25rem;
-  border: 1px solid var(--border, #e5e7eb);
-  border-radius: var(--radius, 1rem);
-  background: var(--card, #ffffff);
-  color: var(--card-foreground, inherit);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
 }
 
 .wallet-card h2 {
@@ -53,7 +53,7 @@
 }
 
 .wallet-muted {
-  color: var(--muted-foreground, #6b7280);
+  color: var(--muted-foreground);
   font-size: 0.85rem;
 }
 
@@ -70,9 +70,9 @@
 .wallet-form input {
   min-height: 2.75rem;
   padding-inline: 0.75rem;
-  border: 1px solid var(--border, #d1d5db);
-  border-radius: 0.6rem;
-  background: var(--background, #ffffff);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--background);
   color: inherit;
 }
 
@@ -86,7 +86,7 @@
 .wallet-pagination button {
   min-height: 2.25rem;
   padding-inline: 0.75rem;
-  border: 1px solid var(--border, #d1d5db);
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: transparent;
   color: inherit;
@@ -96,9 +96,9 @@
 
 .wallet-submit {
   min-height: 2.75rem;
-  border-radius: 0.6rem;
-  background: var(--primary, #0f766e);
-  color: var(--primary-foreground, #ffffff);
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 700;
   cursor: pointer;
 }
@@ -123,7 +123,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid var(--border, #e5e7eb);
+  border-bottom: 1px solid var(--border);
 }
 
 .wallet-row > div {
@@ -146,11 +146,11 @@
 }
 
 .amount-credit {
-  color: #15803d;
+  color: var(--success);
 }
 
 .amount-debit {
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .wallet-status {
@@ -163,18 +163,18 @@
 }
 
 .wallet-status-pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .wallet-status-paid {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .wallet-status-rejected {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .wallet-pagination {
