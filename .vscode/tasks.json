@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Fixeh: Start Next.js",
+      "type": "shell",
+      "command": "npm run dev -- --hostname 0.0.0.0",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "fixeh-next",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Ready in"
+        }
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}
