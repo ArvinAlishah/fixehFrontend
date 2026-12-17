@@ -22,6 +22,7 @@ export function applyTheme(dark: boolean) {
   const root = document.documentElement;
   root.classList.toggle("dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
+  document.body?.classList.toggle("light-theme", !dark);
   try {
     localStorage.setItem(KEY, dark ? "dark" : "light");
   } catch {

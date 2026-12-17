@@ -1,184 +1,213 @@
 /* ==========================================================================
-   Night Court Precision — design tokens
-   Dark is the primary direction (night padel court): near-black surfaces,
-   calm cool neutrals, one warm amber accent. Light mode mirrors the roles.
-   Every colour in the app reads from these semantic tokens; no one-off hex.
+   Fixeh — Midnight Slate + Electric Blue design tokens
+   Dark is the default direction; light theme is applied via the theme toggle
+   (html.dark removed / body.light-theme) and keeps the same semantic names.
    ========================================================================== */
 
-:root {
+:root,
+body.light-theme {
   color-scheme: light;
 
+  /* Brief aliases — Light */
+  --bg-body: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #eef3f9;
+  --bg-input: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(2, 132, 199, 0.28);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --dock-bg: rgba(255, 255, 255, 0.86);
+  --accent-strong: #0369a1;
+
   /* Surfaces & text */
-  --bg: #f4f2ee;
-  --surface: #ffffff;
-  --surface-muted: #edeae3;
+  --bg: var(--bg-body);
+  --background: var(--bg-body);
+  --surface: var(--bg-surface);
+  --surface-muted: var(--bg-surface-hover);
   --surface-raised: #ffffff;
-  --text: #15181d;
-  --text-soft: #333b46;
-  --heading: #0c0f14;
-  --muted: #5b6674;
-  --border: #dad5cb;
-  --border-strong: #b9b4a9;
+  --card: var(--bg-surface);
+  --text: var(--text-primary);
+  --text-soft: var(--text-secondary);
+  --heading: var(--text-primary);
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --muted: var(--text-secondary);
+  --muted-foreground: var(--text-secondary);
 
-  /* Legacy aliases (kept so existing rules follow the same tokens) */
-  --ink: var(--text);
-  --ink-soft: var(--text-soft);
-  --line: var(--border);
+  /* Lines */
+  --border: var(--border-subtle);
+  --line: var(--border-subtle);
+  --border-strong: rgba(2, 132, 199, 0.28);
 
-  /* Accent — warm amber (court floodlight) */
-  --accent: #9a4a07;
-  --accent-text: #8a4f00;
-  --accent-hover: #7c4400;
-  --accent-pressed: #6b3a00;
-  --accent-soft: rgb(154 74 7 / 0.10);
+  /* Accent */
+  --accent: #0284c7;
+  --accent-text: #0369a1;
+  --accent-hover: #0369a1;
+  --accent-pressed: #075985;
+  --accent-soft: rgba(2, 132, 199, 0.1);
   --on-accent: #ffffff;
-  --on-media-accent: #ffd98a;
-  --primary: var(--accent);
-  --primary-strong: var(--accent-text);
-  --primary-fill: #9a4a07;
-  --primary-hover: #7c4400;
+  --primary: #0284c7;
+  --primary-strong: #0369a1;
+  --primary-hover: #0369a1;
+  --primary-soft: rgba(2, 132, 199, 0.1);
+  --primary-fill: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
   --primary-foreground: #ffffff;
-  --on-primary: var(--on-accent);
-  --primary-soft: var(--accent-soft);
-  --link: var(--accent-text);
+  --on-primary: #ffffff;
+  --link: #0369a1;
 
-  /* Status tones (muted, never neon) */
-  --success: #0e6248;
-  --success-soft: rgb(14 98 72 / 0.10);
-  --warning: #9a4a07;
-  --warning-soft: rgb(242 184 75 / 0.22);
-  --danger: #b42318;
-  --danger-soft: rgb(180 35 24 / 0.09);
-  --info: #1d4ed8;
-  --info-soft: rgb(29 78 216 / 0.09);
-  --star: #9a4a07;
+  /* Status */
+  --success: #16a34a;
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+  --info: #0284c7;
+  --info-soft: rgba(2, 132, 199, 0.12);
+  --star: #d97706;
 
-  /* Hero & media scrims (dark in both themes) */
-  --hero: #10141a;
-  --hero-soft: #232a35;
-  --banner-fallback: #1a1e26;
-  --scrim: rgb(9 12 16 / 0.5);
-  --brand-bg: #15181d;
-  --brand-fg: #ffffff;
+  /* Brand & media */
+  --brand-bg: #e0f2fe;
+  --brand-fg: #0369a1;
+  --on-media-accent: #f8fafc;
+  --hero: #0b1220;
+  --hero-soft: #0d1420;
+  --banner-fallback: #0d1420;
+  --scrim: rgba(7, 11, 18, 0.62);
+  --glass-header: rgba(244, 247, 251, 0.86);
+  --glass-nav: rgba(255, 255, 255, 0.88);
+  --nav-accent-contrast: #ffffff;
 
-  /* Chrome */
-  --glass-header: rgb(244 242 238 / 0.86);
-  --glass-nav: rgb(255 255 255 / 0.9);
-  --card: var(--surface);
-  --background: var(--bg);
-  --muted-foreground: var(--muted);
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.16);
+  --shadow: var(--shadow-md);
 
-  /* Typography — Vazirmatn, five-step scale sized for Persian text */
-  --font-sans: var(--font-vazirmatn), "Vazirmatn", system-ui, sans-serif;
-  --font-display: var(--font-sans);
+  /* Type */
+  --font-sans: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
+  --font-display: var(--font-vazirmatn), "Vazirmatn", Tahoma, sans-serif;
   --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
-  --text-2xl: clamp(1.875rem, 1.35rem + 2.2vw, 2.75rem);
-  --leading-tight: 1.35;
-  --leading-snug: 1.55;
-  --leading-body: 1.7;
+  --text-base: 0.95rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.75rem;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
   --weight-black: 800;
+  --leading-tight: 1.3;
+  --leading-snug: 1.5;
+  --leading-body: 1.8;
 
-  /* Spacing — 8px step with a 4px half-step */
+  /* Spacing (4/8px scale) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
 
-  /* Radius & elevation — two radii, subtle shadows */
-  --radius-sm: 8px;
+  /* Radii */
+  --radius-sm: 10px;
   --radius: 14px;
+  --radius-full: 999px;
   --radius-pill: 999px;
-  --radius-full: 50%;
-  --shadow-sm: 0 1px 2px rgb(17 20 24 / 0.06);
-  --shadow-md: 0 6px 20px rgb(17 20 24 / 0.08);
-  --shadow-lg: 0 16px 40px rgb(17 20 24 / 0.12);
-  --shadow: var(--shadow-md);
 
-  /* Motion — 120–400ms, standard easing */
-  --duration-fast: 150ms;
-  --duration-base: 240ms;
+  /* Motion */
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
   --duration-slow: 360ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   /* Layout */
   --content-max: 1120px;
-  --header-height: 64px;
+  --header-height: 58px;
 }
 
 html.dark {
   color-scheme: dark;
 
-  --bg: #0e1116;
-  --surface: #161b22;
-  --surface-muted: #1d242e;
-  --surface-raised: #1a212b;
-  --text: #e8edf3;
-  --text-soft: #c4ced9;
-  --heading: #f5f8fb;
-  --muted: #9aa6b5;
-  --border: #2a313b;
-  --border-strong: #3b4553;
+  /* Brief aliases — Dark */
+  --bg-body: #070b12;
+  --bg-surface: #0d1420;
+  --bg-surface-hover: #131d2e;
+  --bg-input: #090e17;
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(56, 189, 248, 0.28);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --dock-bg: rgba(13, 20, 32, 0.86);
+  --accent-strong: #0ea5e9;
 
-  --accent: #f2b84b;
-  --accent-text: #f2b84b;
-  --accent-hover: #ffc961;
-  --accent-pressed: #d9a23a;
-  --accent-soft: rgb(242 184 75 / 0.14);
-  --on-accent: #14100a;
-  --on-media-accent: #ffd98a;
-  --primary: var(--accent);
-  --primary-strong: #f2b84b;
-  --primary-fill: #f2b84b;
-  --primary-hover: #ffc961;
-  --primary-foreground: #14100a;
-  --primary-soft: var(--accent-soft);
-  --link: #ffd37a;
+  /* Surfaces & text */
+  --bg: var(--bg-body);
+  --background: var(--bg-body);
+  --surface: var(--bg-surface);
+  --surface-muted: var(--bg-surface-hover);
+  --surface-raised: #131d2e;
+  --card: var(--bg-surface);
+  --text: var(--text-primary);
+  --text-soft: var(--text-secondary);
+  --heading: var(--text-primary);
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --muted: var(--text-secondary);
+  --muted-foreground: var(--text-secondary);
 
-  --success: #6cc3a4;
-  --success-soft: rgb(108 195 164 / 0.14);
-  --warning: #f5c56a;
-  --warning-soft: rgb(242 184 75 / 0.14);
-  --danger: #f08a84;
-  --danger-soft: rgb(240 138 132 / 0.14);
-  --info: #7fb3f2;
-  --info-soft: rgb(127 179 242 / 0.14);
-  --star: #f2b84b;
+  /* Lines */
+  --border: var(--border-subtle);
+  --line: var(--border-subtle);
 
-  --hero: #0b0e13;
-  --hero-soft: #1a1e26;
-  --banner-fallback: #141922;
-  --scrim: rgb(3 5 8 / 0.62);
-  --brand-bg: #1f2630;
-  --brand-fg: #f5f8fb;
+  /* Accent */
+  --accent: #38bdf8;
+  --accent-text: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-pressed: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --on-accent: #06101b;
+  --primary: #38bdf8;
+  --primary-strong: #0ea5e9;
+  --primary-hover: #7dd3fc;
+  --primary-soft: rgba(56, 189, 248, 0.12);
+  --primary-fill: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  --primary-foreground: #06101b;
+  --on-primary: #06101b;
+  --link: #7dd3fc;
 
-  --glass-header: rgb(14 17 22 / 0.82);
-  --glass-nav: rgb(22 27 34 / 0.92);
-  --card: var(--surface);
-  --background: var(--bg);
-  --muted-foreground: var(--muted);
+  /* Status */
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.12);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.12);
+  --star: #f59e0b;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 10px 28px rgb(0 0 0 / 0.42);
-  --shadow-lg: 0 22px 48px rgb(0 0 0 / 0.55);
+  /* Brand & media */
+  --brand-bg: #0d1420;
+  --brand-fg: #38bdf8;
+  --on-media-accent: #06101b;
+  --hero: #070b12;
+  --hero-soft: #0d1420;
+  --banner-fallback: #0d1420;
+  --scrim: rgba(7, 11, 18, 0.62);
+  --glass-header: rgba(7, 11, 18, 0.86);
+  --glass-nav: rgba(13, 20, 32, 0.86);
+  --nav-accent-contrast: #06101b;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.55);
   --shadow: var(--shadow-md);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration-fast: 0.01ms;
-    --duration-base: 0.01ms;
-    --duration-slow: 0.01ms;
-  }
 }

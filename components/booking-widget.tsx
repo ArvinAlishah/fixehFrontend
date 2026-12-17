@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { DayStrip, type DayItem } from "./day-strip";
 import { Notice } from "./notice";
@@ -25,16 +25,25 @@ type BookingWidgetProps = {
   courtId: number;
   isSignedIn: boolean;
   minimumBookingPayment: number;
+  initialDate?: string;
+  initialStartTime?: string;
 };
 
-export function BookingWidget({ courtId, isSignedIn, minimumBookingPayment }: BookingWidgetProps) {
+export function BookingWidget({
+  courtId,
+  isSignedIn,
+  minimumBookingPayment,
+  initialDate,
+  initialStartTime,
+}: BookingWidgetProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [todayKey] = useState(() => toDateKey(new Date()));
-  const [selectedDate, setSelectedDate] = useState(todayKey);
+  const [selectedDate, setSelectedDate] = useState(() => initialDate ?? todayKey);
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
   const [isBooking, setIsBooking] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
+  const pendingStartRef = useRef<string | null>(initialStartTime ?? null);
 
   const { data: summary } = useSWR<DaySummary[]>(
     proxyPath(`courts/${courtId}/availability/summary?from=${todayKey}&days=${DAYS_AHEAD}`),
@@ -54,7 +63,23 @@ export function BookingWidget({ courtId, isSignedIn, minimumBookingPayment }: Bo
     return { dateKey, freeSlots: match ? match.freeSlots : null };
   });
 
+  useEffect(() => {
+    setSelectedDate(initialDate ?? todayKey);
+    setSelectedSlot(null);
+    setBookingError(null);
+    pendingStartRef.current = initialStartTime ?? null;
+  }, [initialDate, initialStartTime, todayKey]);
+
+  useEffect(() => {
+    const wanted = pendingStartRef.current;
+    if (!slots || !wanted) return;
+    pendingStartRef.current = null;
+    const match = slots.find((slot) => slot.startTime === wanted && slot.available);
+    if (match) setSelectedSlot(match);
+  }, [slots]);
+
   function handleSelectDate(dateKey: string) {
+    pendingStartRef.current = null;
     setSelectedDate(dateKey);
     setSelectedSlot(null);
     setBookingError(null);
@@ -64,7 +89,8 @@ export function BookingWidget({ courtId, isSignedIn, minimumBookingPayment }: Bo
     if (!selectedSlot) return;
 
     if (!isSignedIn) {
-      router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      const nextPath = `${pathname}${window.location.search}`;
+      router.push(`/login?next=${encodeURIComponent(nextPath)}`);
       return;
     }
 

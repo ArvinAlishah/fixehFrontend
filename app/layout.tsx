@@ -15,7 +15,7 @@ const vazirmatn = localFont({
 });
 
 // Night Court Precision is dark-first: dark unless the visitor explicitly chose light.
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");var isDark=t!=="light";if(isDark){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}else{document.documentElement.style.colorScheme="light";}}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");var isDark=t!=="light";if(isDark){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}else{document.documentElement.style.colorScheme="light";document.addEventListener("DOMContentLoaded",function(){if(document.body)document.body.classList.add("light-theme");});}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: {
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e1116",
+  themeColor: "#070B12",
   width: "device-width",
   initialScale: 1,
 };

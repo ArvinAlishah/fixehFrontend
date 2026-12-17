@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon } from "./icons";
+import { HeadphonesIcon } from "@/components/home/icons";
 
 export function SupportFab() {
   const pathname = usePathname();
@@ -15,7 +15,7 @@ export function SupportFab() {
       aria-label="پشتیبانی و بازخورد"
       aria-current={active ? "page" : undefined}
     >
-      <Icon name="headset" size={26} />
+      <HeadphonesIcon size={22} />
     </Link>
   );
 }

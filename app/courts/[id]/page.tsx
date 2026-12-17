@@ -5,11 +5,37 @@ import { BookingWidget } from "@/components/booking-widget";
 import { Notice } from "@/components/notice";
 import { ImageSlider } from "@/components/ui/image-slider";
 import { fetchPublic } from "@/lib/api";
-import { formatCount, formatPrice, formatRating, resolveMediaUrl } from "@/lib/format";
+import {
+  addDaysToKey,
+  formatCount,
+  formatPrice,
+  formatRating,
+  parseApiDateTime,
+  resolveMediaUrl,
+  toDateKey,
+} from "@/lib/format";
 import { isSignedIn } from "@/lib/session";
 import type { CourtDetail } from "@/lib/types";
 
-type CourtPageProps = { params: Promise<{ id: string }> };
+type CourtPageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+const BOOKING_DAYS_AHEAD = 7;
+
+function parseBookingSelection(searchParams: Record<string, string | string[] | undefined>) {
+  const todayKey = toDateKey(new Date());
+  const allowedDates = new Set(
+    Array.from({ length: BOOKING_DAYS_AHEAD }, (_, offset) => addDaysToKey(todayKey, offset)),
+  );
+  const rawDate = typeof searchParams.date === "string" ? searchParams.date : "";
+  const date = allowedDates.has(rawDate) ? rawDate : undefined;
+  const rawStartTime = typeof searchParams.startTime === "string" ? searchParams.startTime : "";
+  const startTime =
+    date && rawStartTime && !Number.isNaN(parseApiDateTime(rawStartTime).getTime()) ? rawStartTime : undefined;
+  return { date, startTime };
+}
 
 async function loadCourt(rawId: string): Promise<CourtDetail | null> {
   const courtId = Number(rawId);
@@ -31,11 +57,13 @@ export async function generateMetadata({ params }: CourtPageProps): Promise<Meta
   };
 }
 
-export default async function CourtPage({ params }: CourtPageProps) {
-  const court = await loadCourt((await params).id);
+export default async function CourtPage({ params, searchParams }: CourtPageProps) {
+  const [resolvedParams, resolvedSearchParams] = await Promise.all([params, searchParams]);
+  const court = await loadCourt(resolvedParams.id);
   if (!court) notFound();
 
   const [signedIn] = await Promise.all([isSignedIn()]);
+  const { date: initialDate, startTime: initialStartTime } = parseBookingSelection(resolvedSearchParams);
   const imageUrl = resolveMediaUrl(court.card.imageUrl ?? court.images[0]?.imageUrl);
   const slides = [...court.images]
     .sort((a, b) => a.displayOrder - b.displayOrder)
@@ -116,6 +144,8 @@ export default async function CourtPage({ params }: CourtPageProps) {
               courtId={court.card.id}
               isSignedIn={signedIn}
               minimumBookingPayment={court.minimumBookingPayment}
+              initialDate={initialDate}
+              initialStartTime={initialStartTime}
             />
           </div>
         </aside>
