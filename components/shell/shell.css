@@ -90,7 +90,7 @@ body { -webkit-font-smoothing: antialiased; transition: background-color 0.25s e
 .seg-btn {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 36px; border: 0; border-radius: 12px; background: transparent;
-  font-size: .75rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .2s ease;
+  font-size: .75rem; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: all .2s ease;
 }
 .seg-btn:hover { color: var(--ink); }
 .seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow-sm); }
