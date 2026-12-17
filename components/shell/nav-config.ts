@@ -1,7 +1,7 @@
 export type IconName =
-  | "home" | "grid" | "plus" | "calendar" | "wallet" | "users" | "store" | "activity"
+  | "home" | "grid" | "plus" | "court" | "calendar" | "wallet" | "users" | "store" | "activity"
   | "shield" | "user" | "login" | "logout" | "menu" | "close" | "sun" | "moon"
-  | "bell" | "trophy" | "bag" | "help" | "globe" | "check" | "clock" | "send";
+  | "bell" | "trophy" | "bag" | "help" | "headset" | "globe" | "check" | "clock" | "send";
 
 export type NavItem = {
   href: string;
@@ -13,12 +13,12 @@ export type NavItem = {
   primary?: boolean;
 };
 
-// ناوبری اصلی: پنج آیتم نوار پایین برای همه‌ی اندازه‌های صفحه
+// ناوبری اصلی: پنج آیتم نوار شناور پایین برای همه‌ی اندازه‌های صفحه (اعلان‌ها با زنگ نوار بالا در دسترس است)
 export const PRIMARY_NAV: NavItem[] = [
   { href: "/", label: "خانه", icon: "home" },
-  { href: "/clubs", label: "رزرو زمین", icon: "plus", also: ["/courts"], primary: true },
+  { href: "/clubs", label: "رزرو زمین", icon: "court", also: ["/courts"], primary: true },
   { href: "/matches", label: "مسابقات", icon: "trophy", also: ["/tournaments"] },
-  { href: "/notifications", label: "اعلان‌ها", icon: "bell" },
+  { href: "/coaches", label: "مربیان", icon: "users" },
   { href: "/profile", label: "پروفایل", icon: "user", also: ["/login", "/register"] },
 ];
 
