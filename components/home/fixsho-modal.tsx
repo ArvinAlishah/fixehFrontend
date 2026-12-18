@@ -2,39 +2,44 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import useSWR from "swr";
-import { useToast } from "@/components/toast/toast-provider";
-import { ApiError, errorMessage } from "@/lib/errors";
-import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
-import { formatRating } from "@/lib/format";
-import type { Paged } from "@/lib/types";
-import {
-  SKILL_FILTERS,
-  cityNameFromId,
-  playerFallback,
-  skillCategory,
-  skillLabel,
-  type SkillFilter,
-} from "./fixsho-fixtures";
+import { apiFetcher, proxyPath } from "@/lib/fetcher";
+import { resolveMediaUrl } from "@/lib/format";
+import type { FriendDto } from "@/lib/friends";
 import { LightningIcon } from "./icons";
 import { ModalShell } from "./modal-shell";
 
-type FixshoPlayer = {
-  playerProfileId: number;
-  name: string;
-  avatarUrl: string | null;
-  skillLevel: number | null;
-  ratingAverage: number;
-  ratingCount: number;
-  cityId: number | null;
-};
+type SkillFilter = "all" | 1 | 2 | 3 | 4 | 5;
+
+const SKILL_FILTERS: { value: SkillFilter; label: string }[] = [
+  { value: "all", label: "همه سطوح" },
+  { value: 1, label: "مبتدی" },
+  { value: 2, label: "متوسط" },
+  { value: 3, label: "متوسط رو به بالا" },
+  { value: 4, label: "پیشرفته" },
+  { value: 5, label: "حرفه‌ای" },
+];
+
+function skillLabel(level: number | null): string {
+  switch (level) {
+    case 1:
+      return "مبتدی";
+    case 2:
+      return "متوسط";
+    case 3:
+      return "متوسط رو به بالا";
+    case 4:
+      return "پیشرفته";
+    case 5:
+      return "حرفه‌ای";
+    default:
+      return "سطح نامشخص";
+  }
+}
 
 function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "؟";
-  return words
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("");
+  return words.slice(0, 2).map((word) => word[0]).join("");
 }
 
 export function FixshoModal({
@@ -45,44 +50,20 @@ export function FixshoModal({
   onClose: () => void;
 }) {
   const [skill, setSkill] = useState<SkillFilter>("all");
-  const [pendingId, setPendingId] = useState<number | null>(null);
-  const { success, error: toastError } = useToast();
-
-  const { data, error, isLoading, mutate } = useSWR<Paged<FixshoPlayer>>(
-    proxyPath("players?page=1&pageSize=20"),
+  const { data, error, isLoading, mutate } = useSWR<FriendDto[]>(
+    isSignedIn ? proxyPath("friends") : null,
     apiFetcher,
     { shouldRetryOnError: false },
   );
 
-  const players = data?.items ?? [];
-  const filteredPlayers = useMemo(
+  const friends = data ?? [];
+  const filteredFriends = useMemo(
     () =>
       skill === "all"
-        ? players
-        : players.filter((player) => skillCategory(player.skillLevel) === skill),
-    [players, skill],
+        ? friends
+        : friends.filter((friend) => friend.skillLevel === skill),
+    [friends, skill],
   );
-
-  async function handleInvite(player: FixshoPlayer) {
-    if (!isSignedIn) {
-      toastError("برای دعوت به بازی ابتدا وارد حساب خود شوید.");
-      return;
-    }
-    if (pendingId !== null) return;
-    setPendingId(player.playerProfileId);
-    try {
-      await apiMutate("friends/requests", { playerProfileId: player.playerProfileId });
-      success(`درخواست بازی برای ${player.name} ارسال شد.`);
-    } catch (inviteError) {
-      if (inviteError instanceof ApiError && inviteError.status === 401) {
-        toastError("برای دعوت به بازی ابتدا وارد حساب خود شوید.");
-      } else {
-        toastError(errorMessage(inviteError));
-      }
-    } finally {
-      setPendingId(null);
-    }
-  }
 
   return (
     <ModalShell titleId="fixsho-modal-title" onClose={onClose} className="fx-fixsho-modal">
@@ -95,117 +76,94 @@ export function FixshoModal({
             فیکس‌شو
           </h2>
           <p className="fx-modal-subtitle fx-fixsho-subtitle">
-            هم‌بازی هم‌سطح خودت را بر اساس امتیاز منصف‌بازی پیدا کن
+            هم‌بازی هم‌سطح خودت را از میان دوستانت پیدا کن
           </p>
         </div>
       </header>
 
       <div className="fx-modal-body">
-        <div className="fx-skill-chips" role="group" aria-label="فیلتر سطح بازیکن">
-          {SKILL_FILTERS.map((filter) => (
-            <button
-              key={filter.value}
-              type="button"
-              className="fx-filter-chip"
-              aria-pressed={skill === filter.value}
-              onClick={() => setSkill(filter.value)}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
+        {isSignedIn ? (
+          <>
+            <div className="fx-skill-chips" role="group" aria-label="فیلتر سطح بازی">
+              {SKILL_FILTERS.map((filter) => (
+                <button
+                  key={String(filter.value)}
+                  type="button"
+                  className="fx-filter-chip"
+                  aria-pressed={skill === filter.value}
+                  onClick={() => setSkill(filter.value)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
 
-        <p id="fixsho-data-note" className="fx-fixsho-note">
-          نام، شهر و سطح بازی از API بازیکنان خوانده می‌شود. امتیاز منصف‌بازی، نرخ برد و ساعت ترجیحی دادهٔ نمونه‌اند.
-        </p>
-
-        {isLoading ? (
-          <div className="fx-player-list" aria-busy="true" aria-label="در حال دریافت بازیکنان">
-            {Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="fx-player-card fx-player-skeleton">
-                <span className="fx-skeleton fx-player-avatar-skeleton" />
-                <div className="fx-player-skeleton-lines">
-                  <span className="fx-skeleton fx-skeleton-line" />
-                  <span className="fx-skeleton fx-skeleton-line short" />
-                  <span className="fx-skeleton fx-skeleton-line" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : error ? (
-          <div className="fx-modal-state" role="alert">
-            <p>دریافت فهرست بازیکنان ناموفق بود.</p>
-            <button type="button" className="fx-state-action" onClick={() => void mutate()}>
-              تلاش دوباره
-            </button>
-          </div>
-        ) : filteredPlayers.length === 0 ? (
-          <div className="fx-modal-state">
-            <p>
-              {players.length === 0
-                ? "هنوز بازیکنی برای پیشنهاد وجود ندارد."
-                : "برای این سطح بازیکنی پیدا نشد. سطح دیگری را امتحان کنید."}
+            <p id="fixsho-data-note" className="fx-fixsho-note">
+              این فهرست از دوستان ثبت‌شده در حساب شما دریافت می‌شود؛ سطح بازی فقط در صورت ثبت‌شدن نمایش داده می‌شود.
             </p>
-            {players.length > 0 && skill !== "all" ? (
-              <button type="button" className="fx-state-action" onClick={() => setSkill("all")}>
-                نمایش همه سطوح
-              </button>
-            ) : null}
-          </div>
-        ) : (
-          <ul className="fx-player-list">
-            {filteredPlayers.map((player) => {
-              const fallback = playerFallback(player.playerProfileId, player.name);
-              const hue = (player.playerProfileId * 47) % 360;
-              const pending = pendingId === player.playerProfileId;
-              return (
-                <li key={player.playerProfileId} className="fx-player-card">
-                  <span
-                    className="fx-player-avatar"
-                    style={{ "--avatar-hue": String(hue) } as CSSProperties}
-                    aria-hidden="true"
-                  >
-                    {initialsOf(player.name)}
-                  </span>
-                  <div className="fx-player-info">
-                    <div className="fx-player-top">
-                      <h3 className="fx-player-name">{player.name}</h3>
-                      <span className="fx-skill-badge">{skillLabel(player.skillLevel)}</span>
+
+            {isLoading ? (
+              <div className="fx-player-list" aria-busy="true" aria-label="در حال دریافت دوستان">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <div key={index} className="fx-player-card fx-player-skeleton">
+                    <span className="fx-skeleton fx-player-avatar-skeleton" />
+                    <div className="fx-player-skeleton-lines">
+                      <span className="fx-skeleton fx-skeleton-line" />
+                      <span className="fx-skeleton fx-skeleton-line short" />
                     </div>
-                    <p className="fx-player-city">{cityNameFromId(player.cityId)}</p>
-                    <dl className="fx-player-stats" aria-describedby="fixsho-data-note">
-                      <div>
-                        <dt>
-                          منصف‌بازی ★ <span className="fx-sample-tag">نمونه</span>
-                        </dt>
-                        <dd>{formatRating(fallback.fairPlay)}</dd>
-                      </div>
-                      <div>
-                        <dt>
-                          نرخ برد <span className="fx-sample-tag">نمونه</span>
-                        </dt>
-                        <dd>{new Intl.NumberFormat("fa-IR").format(fallback.winRate)}٪</dd>
-                      </div>
-                      <div>
-                        <dt>
-                          ساعت ترجیحی <span className="fx-sample-tag">نمونه</span>
-                        </dt>
-                        <dd>{fallback.preferredTime}</dd>
-                      </div>
-                    </dl>
                   </div>
-                  <button
-                    type="button"
-                    className="fx-invite-btn"
-                    disabled={pendingId !== null}
-                    onClick={() => void handleInvite(player)}
-                  >
-                    {pending ? "در حال ارسال…" : "دعوت به بازی"}
+                ))}
+              </div>
+            ) : error ? (
+              <div className="fx-modal-state" role="alert">
+                <p>دریافت فهرست دوستان ناموفق بود.</p>
+                <button type="button" className="fx-state-action" onClick={() => void mutate()}>
+                  تلاش دوباره
+                </button>
+              </div>
+            ) : filteredFriends.length === 0 ? (
+              <div className="fx-modal-state">
+                <p>
+                  {friends.length === 0
+                    ? "هنوز دوستی در فهرست شما ثبت نشده است."
+                    : "دوستی با این سطح بازی پیدا نشد. سطح دیگری را انتخاب کنید."}
+                </p>
+                {friends.length > 0 && skill !== "all" ? (
+                  <button type="button" className="fx-state-action" onClick={() => setSkill("all")}>
+                    نمایش همه سطوح
                   </button>
-                </li>
-              );
-            })}
-          </ul>
+                ) : null}
+              </div>
+            ) : (
+              <ul className="fx-player-list">
+                {filteredFriends.map((friend) => {
+                  const hue = (friend.playerProfileId * 47) % 360;
+                  const avatarUrl = resolveMediaUrl(friend.avatarUrl);
+                  return (
+                    <li key={friend.playerProfileId} className="fx-player-card">
+                      <span
+                        className="fx-player-avatar"
+                        style={{ "--avatar-hue": String(hue) } as CSSProperties}
+                        aria-hidden="true"
+                      >
+                        {avatarUrl ? <img src={avatarUrl} alt="" /> : initialsOf(friend.name)}
+                      </span>
+                      <div className="fx-player-info">
+                        <div className="fx-player-top">
+                          <h3 className="fx-player-name">{friend.name}</h3>
+                          <span className="fx-skill-badge">{skillLabel(friend.skillLevel)}</span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </>
+        ) : (
+          <div className="fx-modal-state">
+            <p>برای مشاهده دوستان و پیدا کردن هم‌بازی، ابتدا وارد حساب خود شوید.</p>
+          </div>
         )}
       </div>
     </ModalShell>

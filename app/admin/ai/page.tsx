@@ -1,5 +1,5 @@
-import { AiKeysView } from "@/components/admin/panel/ai-keys-view";
+import { AdminApiUnavailable } from "@/components/admin/panel/api-unavailable";
 
 export default function AdminAiPage() {
-  return <AiKeysView />;
+  return <AdminApiUnavailable title="کلیدهای هوش مصنوعی" />;
 }

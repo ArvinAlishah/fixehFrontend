@@ -52,12 +52,12 @@ body { -webkit-font-smoothing: antialiased; transition: background-color 0.25s e
 /* ---------- چیدمان کلی ---------- */
 .shell {
   /* ارتفاع واقعی نوار شناور + دکمه‌ی پشتیبانی تا انتهای محتوا بتواند بالای آن‌ها اسکرول شود */
-  --nav-clearance: 168px;
-  height: 100dvh;
+  --nav-clearance: 112px;
+  min-height: 100dvh;
   display: flex; flex-direction: column; min-width: 0;
-  overflow: hidden;
+  overflow: visible;
 }
-@media (min-width: 720px) { .shell { --nav-clearance: 96px; } }
+@media (min-width: 720px) { .shell { --nav-clearance: 112px; } }
 
 /* ---------- نوار بالایی زمینه‌ای ---------- */
 .top-bar {
@@ -65,7 +65,7 @@ body { -webkit-font-smoothing: antialiased; transition: background-color 0.25s e
   padding: 8px 14px;
   padding-top: max(8px, env(safe-area-inset-top));
   border-bottom: 1px solid var(--border);
-  background: var(--glass-header); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  background: var(--glass-header);
 }
 @media (min-width: 640px) { .top-bar { padding-inline: 24px; } }
 @media (min-width: 1024px) { .top-bar { padding-inline: 32px; } }
@@ -104,16 +104,22 @@ body { -webkit-font-smoothing: antialiased; transition: background-color 0.25s e
 /* ---------- محتوا ---------- */
 .shell-main {
   flex: 1 1 auto; min-width: 0; min-height: 0;
-  /* فقط این بخش اسکرول می‌خورد و بالای نوار پایین تمام می‌شود؛ محتوا هرگز زیر نوارها نمی‌رود. */
-  height: auto; overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
+  /* Scroll belongs to the document so the browser scrollbar stays at the right edge. */
+  height: auto; overflow: visible;
+  display: flex; flex-direction: column;
   padding: 20px 14px;
-  padding-bottom: 16px;
 }
-@media (min-width: 640px) { .shell-main { padding: 28px 24px; padding-bottom: 16px; } }
-@media (min-width: 1024px) { .shell-main { padding: 32px 32px; padding-bottom: 20px; } }
-.shell-content { max-width: 1152px; margin-inline: auto; animation: fx-fade-up .32s cubic-bezier(.16, 1, .3, 1) both; }
+@media (min-width: 640px) { .shell-main { padding: 28px 24px; } }
+@media (min-width: 1024px) { .shell-main { padding: 32px 32px; } }
+.shell-content {
+  flex: 1 0 auto;
+  max-width: 1152px;
+  width: 100%;
+  margin-inline: auto;
+  /* فضای محافظت از محتوا در برابر نوار شناور، قبل از فوتر می‌ماند؛ نه بعد از فوتر. */
+  padding-bottom: var(--nav-clearance);
+  animation: fx-fade-up .32s cubic-bezier(.16, 1, .3, 1) both;
+}
 .shell-content .container { width: 100%; }
 .shell-content .page { padding-bottom: 0; }
 .shell-content .narrow { width: min(100%, 560px); }
@@ -125,32 +131,34 @@ body { -webkit-font-smoothing: antialiased; transition: background-color 0.25s e
    با فاصله‌ی ۱۰ تا ۱۴ پیکسل و تراز عمودی وسط؛ در چیدمان RTL
    دکمه‌ی پشتیبانی همیشه سمت چپ کپسول قرار می‌گیرد. */
 .nav-dock {
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
+  position: fixed; left: 50%; right: auto; bottom: 0; z-index: 60;
+  transform: translateX(-50%);
   display: flex; align-items: center; justify-content: center;
-  gap: 12px;
-  padding: 0 10px calc(12px + env(safe-area-inset-bottom));
+  width: max-content; max-width: calc(100vw - 16px);
+  gap: 10px;
+  padding: 0 8px calc(12px + env(safe-area-inset-bottom));
   pointer-events: none;
   background: transparent;
 }
 .bottom-nav {
   display: flex; justify-content: center;
-  flex: 1 1 auto; min-width: 0;
+  flex: 0 1 auto; min-width: 0;
   max-width: 520px;
 }
 .bottom-nav-list {
   list-style: none; margin: 0; padding: 6px;
-  width: 100%;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 2px;
+  width: auto;
+  display: grid; grid-template-columns: repeat(5, minmax(50px, 64px)); align-items: stretch; gap: 2px;
   background: var(--glass-nav);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgb(17 20 24 / 0.05);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 28px;
-  box-shadow: 0 10px 30px rgb(17 20 24 / 0.16), 0 2px 6px rgb(17 20 24 / 0.08);
+  box-shadow: 0 4px 16px rgba(17, 24, 19, 0.16);
   pointer-events: auto;
 }
 html.dark .bottom-nav-list {
-  border-color: rgb(255 255 255 / 0.07);
-  box-shadow: 0 12px 34px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
 }
 
 .bottom-nav-cell { min-width: 0; display: flex; }
@@ -160,7 +168,7 @@ html.dark .bottom-nav-list {
   min-height: 56px; padding: 6px 2px;
   border-radius: 22px;
   background: transparent;
-  color: var(--muted);
+  color: rgba(242, 240, 231, 0.72);
   font-size: 12px; font-weight: var(--weight-medium);
   text-align: center; text-decoration: none;
   transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
@@ -170,12 +178,12 @@ html.dark .bottom-nav-list {
 .bottom-nav-item:active { transform: scale(.96); }
 .bottom-nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bottom-nav-item[aria-current="page"] {
-  background: var(--accent);
-  color: var(--nav-accent-contrast);
+  background: #9BAE9C;
+  color: #202923;
   font-weight: var(--weight-bold);
   box-shadow: 0 3px 10px rgb(17 20 24 / 0.18);
 }
-.bottom-nav-item[aria-current="page"]:hover { background: var(--accent-hover); color: var(--nav-accent-contrast); }
+.bottom-nav-item[aria-current="page"]:hover { background: #E7ECE6; color: #202923; }
 
 .bottom-nav-icon {
   display: inline-grid; place-items: center;
@@ -186,12 +194,12 @@ html.dark .bottom-nav-list {
 .bottom-nav-label { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 
 /* آیتم برجسته: رزرو زمین — رنگ برند، وزن و ضخامت خط بیشتر و هایلایت ملایم در حالت غیرفعال */
-.bottom-nav-cell.is-primary .bottom-nav-item { color: var(--accent-text); background: var(--accent-soft); }
-.bottom-nav-cell.is-primary .bottom-nav-item:hover { background: var(--accent-soft); }
+.bottom-nav-cell.is-primary .bottom-nav-item { color: #9BAE9C; background: rgba(155, 174, 156, 0.10); }
+.bottom-nav-cell.is-primary .bottom-nav-item:hover { background: rgba(63, 92, 73, 0.10); }
 .bottom-nav-cell.is-primary .bottom-nav-label { font-weight: var(--weight-bold); }
 .bottom-nav-cell.is-primary .bottom-nav-icon svg { stroke-width: 2.3; }
-.bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"] { color: var(--nav-accent-contrast); background: var(--accent); }
-.bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"]:hover { background: var(--accent-hover); }
+.bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"] { color: #202923; background: #9BAE9C; }
+.bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"]:hover { background: #E7ECE6; }
 
 /* دکمه‌ی شناور پشتیبانی: دایره‌ی مستقل، هم‌ترازِ عمودی با کپسول ناوبری،
    در RTL سمت چپ آن — هر دو داخل یک ردیف ثابت مشترک */
@@ -202,27 +210,29 @@ html.dark .bottom-nav-list {
   padding: 0; line-height: 0;
   border-radius: var(--radius-full);
   border: 0;
-  background: var(--accent);
-  color: var(--nav-accent-contrast);
+  background: #9BAE9C;
+  color: #202923;
   box-shadow: 0 8px 20px rgb(17 20 24 / 0.2);
   transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
   pointer-events: auto;
 }
-.support-fab:hover { background: var(--accent-hover); color: var(--nav-accent-contrast); text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.support-fab:hover { background: #E7ECE6; color: #202923; text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-lg); }
 .support-fab:active { transform: scale(.94); }
 .support-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .support-fab[aria-current="page"] { box-shadow: 0 0 0 4px var(--accent-soft), 0 8px 20px rgb(17 20 24 / 0.2); }
 .support-fab svg { display: block; }
 
 @media (max-width: 359px) {
-  .nav-dock { gap: 10px; padding-inline: 8px; }
-  .bottom-nav-list { padding: 5px; border-radius: 24px; }
+  .nav-dock { width: calc(100vw - 12px); gap: 8px; padding-inline: 6px; }
+  .bottom-nav { flex: 1 1 auto; }
+  .bottom-nav-list { width: 100%; padding: 5px; border-radius: 24px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .bottom-nav-item { font-size: 10.5px; min-height: 52px; padding: 5px 1px; gap: 2px; }
+  .support-fab { width: 54px; height: 54px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav-item, .bottom-nav-icon svg, .support-fab, .shell-content { transition: none; animation: none; }
+  .bottom-nav-item, .bottom-nav-icon svg, .support-fab, .shell-content, .nav-dock { transition: none; animation: none; }
 }
 
 /* ---------- صفحه‌های بدون پوسته (ورود/ثبت‌نام) ---------- */
@@ -254,7 +264,7 @@ html.dark .bottom-nav-list {
 .services-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .services-account { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 
-/* ---------- پابرگ سایت (آخرین بلوک اسکرول‌شونده داخل .shell-main) ----------
+/* ---------- پابرگ سایت (آخرین بلوک صفحه) ----------
    تمام‌عرض نسبت به ناحیه‌ی اسکرول، هم‌تراز با عرض محتوای پوسته؛
    ناحیه‌ی اسکرول بالای فضای رزروشده‌ی ناوبری شناور تمام می‌شود، پس پابرگ زیر آن نمی‌رود. */
 .fx-footer {
@@ -711,8 +721,6 @@ html.dark .bottom-nav-list {
   gap: 2px;
   padding: 5px;
   background: var(--dock-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  backdrop-filter: blur(22px) saturate(1.4);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
   box-shadow: var(--shadow-md);
@@ -774,8 +782,7 @@ html.dark .bottom-nav-list {
   background: var(--bg-surface);
   color: var(--accent);
   box-shadow: var(--shadow-md);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+
 }
 .support-fab:hover {
   background: var(--bg-surface-hover);
@@ -807,4 +814,150 @@ html.dark .bottom-nav-list {
   .bottom-nav-item,
   .bottom-nav-icon svg,
   .support-fab { transition: none; animation: none; }
+}
+
+/* Dark-mode navigation contrast: never rely on muted opacity for labels/icons. */
+html.dark .bottom-nav-list {
+  background: #192720;
+  border: 1px solid rgba(226, 240, 230, 0.18);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+html.dark .bottom-nav-item,
+html.dark .bottom-nav-item:visited {
+  color: #E7F0E8;
+  opacity: 1;
+}
+html.dark .bottom-nav-item svg { color: currentColor; opacity: 1; }
+html.dark .bottom-nav-item:hover,
+html.dark .bottom-nav-item:focus-visible {
+  color: #D5F58C;
+  background: rgba(200, 241, 105, 0.12);
+}
+html.dark .bottom-nav-item[aria-current="page"] {
+  color: #14251D;
+  background: #C8F169;
+  font-weight: 800;
+}
+html.dark .bottom-nav-item[aria-current="page"] svg { color: #14251D; }
+html.dark .bottom-nav-cell.is-primary .bottom-nav-item {
+  color: #E7F0E8;
+  background: rgba(226, 240, 230, 0.10);
+}
+html.dark .bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"] {
+  color: #14251D;
+  background: #C8F169;
+}
+html.dark .bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"] svg { color: #14251D; }
+
+/* Navigation contrast fix — apply to every nav action in both color schemes. */
+.bottom-nav-item,
+.bottom-nav-item:visited {
+  color: #F1F7F1;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+.bottom-nav-item .bottom-nav-icon,
+.bottom-nav-item .bottom-nav-label,
+.bottom-nav-item svg {
+  color: currentColor;
+  opacity: 1;
+}
+.bottom-nav-item:hover:not([aria-current="page"]),
+.bottom-nav-item:focus-visible:not([aria-current="page"]) {
+  color: #D5F58C;
+  background: rgba(200, 241, 105, 0.14);
+}
+.bottom-nav-item[aria-current="page"],
+.bottom-nav-item[aria-current="page"]:hover,
+.bottom-nav-item[aria-current="page"]:focus-visible {
+  color: #14251D;
+  background: #C8F169;
+  font-weight: 800;
+  opacity: 1;
+}
+.bottom-nav-item[aria-current="page"] svg { color: #14251D; }
+.bottom-nav-fixsho[aria-expanded="true"] {
+  color: #14251D;
+  background: #C8F169;
+}
+.bottom-nav-cell.is-primary .bottom-nav-item {
+  color: #F1F7F1;
+  background: rgba(241, 247, 241, 0.10);
+}
+.bottom-nav-cell.is-primary .bottom-nav-item:hover:not([aria-current="page"]) {
+  color: #D5F58C;
+  background: rgba(200, 241, 105, 0.16);
+}
+.bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"] {
+  color: #14251D;
+  background: #C8F169;
+}
+html.dark .bottom-nav-item,
+html.dark .bottom-nav-item:visited {
+  color: #F1F7F1;
+}
+html.dark .bottom-nav-item:hover:not([aria-current="page"]),
+html.dark .bottom-nav-item:focus-visible:not([aria-current="page"]) {
+  color: #D5F58C;
+  background: rgba(200, 241, 105, 0.16);
+}
+html.dark .bottom-nav-item[aria-current="page"],
+html.dark .bottom-nav-item[aria-current="page"]:hover,
+html.dark .bottom-nav-item[aria-current="page"]:focus-visible,
+html.dark .bottom-nav-fixsho[aria-expanded="true"] {
+  color: #14251D;
+  background: #C8F169;
+}
+html.dark .bottom-nav-cell.is-primary .bottom-nav-item {
+  color: #F1F7F1;
+  background: rgba(241, 247, 241, 0.10);
+}
+html.dark .bottom-nav-cell.is-primary .bottom-nav-item[aria-current="page"] {
+  color: #14251D;
+  background: #C8F169;
+}
+
+/* Support / complaint shortcut: force a legible icon in light and dark themes. */
+.support-fab,
+.support-fab:visited {
+  background: #C8F169;
+  color: #123A32;
+  border: 1px solid rgba(18, 58, 50, 0.18);
+  opacity: 1;
+  -webkit-text-fill-color: #123A32;
+}
+.support-fab svg {
+  color: #123A32 !important;
+  stroke: #123A32 !important;
+  opacity: 1;
+}
+.support-fab:hover,
+.support-fab:focus-visible {
+  background: #D5F58C;
+  color: #0C2B25;
+}
+.support-fab:hover svg,
+.support-fab:focus-visible svg {
+  color: #0C2B25 !important;
+  stroke: #0C2B25 !important;
+}
+html.dark .support-fab,
+html.dark .support-fab:visited {
+  background: #C8F169;
+  color: #14251D;
+  border-color: rgba(200, 241, 105, 0.5);
+}
+html.dark .support-fab svg {
+  color: #14251D !important;
+  stroke: #14251D !important;
+}
+html.dark .support-fab:hover,
+html.dark .support-fab:focus-visible {
+  background: #D5F58C;
+  color: #14251D;
+}
+html.dark .support-fab:hover svg,
+html.dark .support-fab:focus-visible svg {
+  color: #14251D !important;
+  stroke: #14251D !important;
 }

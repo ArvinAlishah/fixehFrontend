@@ -58,6 +58,26 @@ export function ClubCard({
         aria-label={`مشاهده همه سانس‌های ${club.name}`}
       />
 
+      <div className="fx-club-media" aria-hidden="true">
+        {club.coverImageUrl ? (
+          <img
+            src={club.coverImageUrl}
+            alt=""
+            width={720}
+            height={405}
+            loading="lazy"
+          />
+        ) : (
+          <div className="fx-club-media-fallback">
+            <span className="fx-fallback-court-line fx-fallback-line-one" />
+            <span className="fx-fallback-court-line fx-fallback-line-two" />
+            <span className="fx-fallback-court-line fx-fallback-line-three" />
+            <span className="fx-fallback-label">زمین پدل</span>
+          </div>
+        )}
+        {club.isFeatured ? <span className="fx-club-featured">منتخب فیکسه</span> : null}
+      </div>
+
       <div className="fx-club-body">
         <div className="fx-club-top">
           <span className={`fx-status fx-status-${statusTone}`}>

@@ -130,8 +130,6 @@ select {
   top: 0;
   z-index: 50;
   background: var(--glass-header);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -1465,4 +1463,18 @@ html[dir="rtl"] .dir-icon-forward {
   .skeleton-card {
     animation: none;
   }
+}
+
+
+/* Fixeh interaction baseline: static UI; the courts rail has one scoped entrance exception. */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+*:not(.fx-court-rail-card),
+*:not(.fx-court-rail-card)::before,
+*:not(.fx-court-rail-card)::after {
+  animation: none !important;
 }

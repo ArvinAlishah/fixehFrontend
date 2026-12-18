@@ -22,9 +22,7 @@ const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/clubs", label: "باشگاه‌ها و زمین‌ها", icon: "store" },
   { href: "/admin/withdrawals", label: "درخواست‌های برداشت", icon: "wallet" },
   { href: "/admin/feedback", label: "بازخوردها", icon: "help" },
-  { href: "/admin/external-sources", label: "منابع خارجی", icon: "globe" },
   { href: "/admin/slides", label: "اسلایدر صفحه اصلی", icon: "grid" },
-  { href: "/admin/ai", label: "کلید هوش مصنوعی", icon: "shield" },
   { href: "/admin/audit", label: "گزارش اقدامات (Audit)", icon: "clock" },
 ];
 

@@ -1,5 +1,5 @@
-import { ExternalSourcesAdmin } from "@/components/admin/panel/external-sources-admin";
+import { AdminApiUnavailable } from "@/components/admin/panel/api-unavailable";
 
 export default function AdminExternalSourcesPage() {
-  return <ExternalSourcesAdmin />;
+  return <AdminApiUnavailable title="منابع خارجی" />;
 }

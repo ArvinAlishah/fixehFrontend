@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FixshoModal } from "@/components/home/fixsho-modal";
 import { BottomNav } from "./bottom-nav";
 import { SiteFooter } from "./site-footer";
@@ -12,12 +12,11 @@ import "./shell.css";
 
 export function AppShell({ isSignedIn, children }: { isSignedIn: boolean; children: ReactNode }) {
   const pathname = usePathname();
-  const mainRef = useRef<HTMLElement>(null);
   const [fixshoOpen, setFixshoOpen] = useState(false);
 
-  // اسکرول درون main انجام می‌شود؛ با تعویض صفحه باید به بالای صفحه‌ی جدید برگردیم.
+  // Document scrolling keeps the scrollbar at the browser's right edge.
   useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, [pathname]);
 
   useEffect(() => {
@@ -27,7 +26,7 @@ export function AppShell({ isSignedIn, children }: { isSignedIn: boolean; childr
   return (
     <div className="shell">
       <TopBar isSignedIn={isSignedIn} />
-      <main id="main" className="shell-main" ref={mainRef}>
+      <main id="main" className="shell-main">
         <div className="shell-content" key={pathname}>
           {children}
         </div>

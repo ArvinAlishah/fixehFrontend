@@ -6,10 +6,11 @@ import { Notice } from "@/components/notice";
 import { errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { formatCount, resolveMediaUrl } from "@/lib/format";
+import type { FriendDto, FriendRequestDto } from "@/lib/friends";
 import "@/components/coaches/coaches.css";
 
-type Friend = { playerProfileId: number; name: string; avatarUrl: string | null; skillLevel: number | null };
-type FriendRequest = { id: number; player: Friend; isIncoming: boolean };
+type Friend = FriendDto;
+type FriendRequest = FriendRequestDto;
 
 const FRIENDS = proxyPath("friends");
 const REQUESTS = proxyPath("friends/requests");
