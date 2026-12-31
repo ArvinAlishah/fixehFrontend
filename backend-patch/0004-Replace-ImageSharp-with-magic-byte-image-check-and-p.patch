@@ -1,0 +1,122 @@
+From 892736a61622e3d6fae356cb1c18192641949907 Mon Sep 17 00:00:00 2001
+From: Fixeh Contract Fixes <dev@fixeh.local>
+Date: Thu, 17 Dec 2026 10:02:57 +0000
+Subject: [PATCH 4/5] Replace ImageSharp with magic-byte image check and patch
+ vulnerable packages
+
+---
+ PadelClub/Controllers/AuthController.cs |  2 +-
+ PadelClub/PadelClub.csproj              |  8 ++---
+ PadelClub/Services/Files/FileManager.cs | 43 ++++++++++++++++++-------
+ 3 files changed, 36 insertions(+), 17 deletions(-)
+
+diff --git a/PadelClub/Controllers/AuthController.cs b/PadelClub/Controllers/AuthController.cs
+index cee4d5b..56fa9d6 100644
+--- a/PadelClub/Controllers/AuthController.cs
++++ b/PadelClub/Controllers/AuthController.cs
+@@ -142,7 +142,7 @@ public class AuthController : ApiControllerBase
+             if (ex is DbUpdateException dbError && DatabaseErrors.IsDuplicateMobile(dbError))
+                 return Error(409, "MOBILE_EXISTS", "این شماره قبلاً ثبت‌نام کرده است");
+ 
+-            if (ex is ArgumentException or SixLabors.ImageSharp.ImageFormatException)
++            if (ex is ArgumentException)
+                 return Error(400, "INVALID_IMAGE", "فایل تصویر ارسالی معتبر نیست");
+ 
+             throw;
+diff --git a/PadelClub/PadelClub.csproj b/PadelClub/PadelClub.csproj
+index 5fb06a5..82abcfe 100644
+--- a/PadelClub/PadelClub.csproj
++++ b/PadelClub/PadelClub.csproj
+@@ -9,7 +9,9 @@
+ 	<ItemGroup>
+ 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+ 
+-		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
++		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
++
++		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+ 
+ 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+ 
+@@ -27,9 +29,7 @@
+ 
+ 		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
+ 
+-		<PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+-
+-		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.0" />
++		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+ 
+ 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+ 	</ItemGroup>
+diff --git a/PadelClub/Services/Files/FileManager.cs b/PadelClub/Services/Files/FileManager.cs
+index 34725ef..34933e2 100644
+--- a/PadelClub/Services/Files/FileManager.cs
++++ b/PadelClub/Services/Files/FileManager.cs
+@@ -1,7 +1,5 @@
+ ﻿using Microsoft.AspNetCore.Hosting;
+ using Microsoft.AspNetCore.Http;
+-using SixLabors.ImageSharp;
+-using SixLabors.ImageSharp.Formats;
+ using System.Security.Cryptography;
+ 
+ namespace PadelClub.Services
+@@ -125,20 +123,12 @@ private static void ValidateFile(IFormFile file)
+             if (!AllowedExtensions.Contains(extension))
+                 throw new ArgumentException("File extension is not allowed.");
+ 
+-            // بررسی محتوای واقعی تصویر
++            // بررسی محتوای واقعی تصویر از روی امضای فایل (magic bytes)
+             using var stream = file.OpenReadStream();
+ 
+-            IImageFormat format = Image.DetectFormat(stream)
++            string detectedExtension = DetectImageExtension(stream)
+                 ?? throw new ArgumentException("Invalid image file.");
+ 
+-            string detectedExtension = format.Name.ToLowerInvariant() switch
+-            {
+-                "jpeg" => ".jpg",
+-                "png" => ".png",
+-                "webp" => ".webp",
+-                _ => throw new ArgumentException("Invalid image format.")
+-            };
+-
+             if (extension == ".jpeg")
+                 extension = ".jpg";
+ 
+@@ -146,6 +136,35 @@ private static void ValidateFile(IFormFile file)
+                 throw new ArgumentException("File content does not match extension.");
+         }
+ 
++        private static string? DetectImageExtension(Stream stream)
++        {
++            Span<byte> header = stackalloc byte[12];
++            int length = 0;
++            while (length < header.Length)
++            {
++                int read = stream.Read(header[length..]);
++                if (read == 0)
++                    break;
++                length += read;
++            }
++
++            ReadOnlySpan<byte> bytes = header[..length];
++
++            if (bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
++                return ".jpg";
++
++            ReadOnlySpan<byte> pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
++            if (bytes.Length >= pngSignature.Length && bytes[..pngSignature.Length].SequenceEqual(pngSignature))
++                return ".png";
++
++            if (bytes.Length >= 12 &&
++                bytes[..4].SequenceEqual("RIFF"u8) &&
++                bytes.Slice(8, 4).SequenceEqual("WEBP"u8))
++                return ".webp";
++
++            return null;
++        }
++
+         private static void ValidateFolder(string folder)
+         {
+             if (string.IsNullOrWhiteSpace(folder))
