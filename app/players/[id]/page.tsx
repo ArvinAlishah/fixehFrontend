@@ -8,7 +8,10 @@ import { PlayerSocialSection } from "@/components/social/player-social-section";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { fetchPublic, forwardToApi } from "@/lib/api";
 import { AUTH_COOKIE_NAME } from "@/lib/config";
-import { SKILL_OPTIONS, type Profile } from "@/lib/profile";
+import type { Profile } from "@/lib/profile";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "پروفایل بازیکن" };
 import type { SocialProfile } from "@/lib/social";
 import { isSignedIn } from "@/lib/session";
 import "@/components/player/player-public.css";
@@ -25,10 +28,6 @@ type Player = {
 };
 
 type ViewerState = { isOwner: boolean; canBlock: boolean };
-
-function skillLabel(value: number | null): string | null {
-  return SKILL_OPTIONS.find((option) => option.value === value)?.label ?? null;
-}
 
 // بررسی مالکیت فقط برای بازدیدکننده‌ی واردشده انجام می‌شود؛ مهمان هرگز درخواست profile نمی‌زند (بدون خطای 401)
 async function resolveViewer(playerProfileId: number): Promise<ViewerState> {
@@ -91,7 +90,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   // وضعیت مالکیت جدا از کش عمومی ۶۰ ثانیه‌ای محاسبه می‌شود؛ پاسخ کش‌شده هرگز داده‌ی بازدیدکننده ندارد
   const viewer = await resolveViewer(player.playerProfileId);
   const isOwner = viewer.isOwner;
-  const level = skillLabel(player.skillLevel);
 
   // داده‌ی اجتماعی فقط برای بازدیدکننده‌ی واردشده خوانده می‌شود؛ مهمان بدون هیچ درخواست social
   let socialForViewer: SocialProfile | null = null;
@@ -125,17 +123,11 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
           <UserAvatar src={player.avatarUrl ?? null} name={player.name} size={72} />
           <div className="player-public-id">
             <h1 className="h2">{player.name}</h1>
-            {level ? (
-              <ul className="chips" aria-label="ویژگی‌های بازیکن">
-                <li className="chip">{level}</li>
-              </ul>
-            ) : (
-              <p className="muted small">سطحی ثبت نشده است.</p>
-            )}
+
           </div>
         </header>
 
-        <dl className="player-public-stats">
+        {!(socialForViewer?.isPrivate && socialForViewer.followersCount == null) && <dl className="player-public-stats">
           <div className="player-public-stat">
             <dt>امتیاز</dt>
             <dd>
@@ -148,7 +140,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
             <dt>بازی‌های انجام‌شده</dt>
             <dd>{player.matchesPlayed.toLocaleString("fa-IR")}</dd>
           </div>
-        </dl>
+        </dl>}
 
         <p className="player-public-actions">
           <ShareProfileButton />
@@ -157,9 +149,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
               <Link href="/profile" className="btn btn-primary">
                 ویرایش پروفایل
               </Link>
-              <Link href="/dashboard" className="btn btn-ghost">
-                داشبورد
-              </Link>
+
             </span>
           ) : null}
         </p>

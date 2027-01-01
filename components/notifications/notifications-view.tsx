@@ -10,6 +10,7 @@ import { errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate } from "@/lib/fetcher";
 import { formatDateTime, formatCount, parseApiDateTime } from "@/lib/format";
 import {
+  SOCIAL_NOTIFICATION_LABELS,
   isNotificationsKey,
   notificationsKeys,
   type NotificationItem,
@@ -144,7 +145,7 @@ export function NotificationsView() {
                     <span className="notif-body">
                       <span className="notif-title">
                         {item.title}
-                        <span className="badge badge-neutral">{item.typeText}</span>
+                        <span className="badge badge-neutral">{SOCIAL_NOTIFICATION_LABELS[item.type] || item.typeText}</span>
                       </span>
                       <p className="notif-text">{item.body}</p>
                       <time className="notif-date" dateTime={item.createdAt}>{dateText}</time>
@@ -163,7 +164,7 @@ export function NotificationsView() {
                     <span className="notif-body">
                       <span className="notif-title">
                         {item.title}
-                        <span className="badge badge-info">{item.typeText}</span>
+                        <span className="badge badge-info">{SOCIAL_NOTIFICATION_LABELS[item.type] || item.typeText}</span>
                       </span>
                       <p className="notif-text">{item.body}</p>
                       <time className="notif-date" dateTime={item.createdAt}>{dateText}</time>

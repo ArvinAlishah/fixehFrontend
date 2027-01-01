@@ -6,24 +6,17 @@ import useSWR, { mutate } from "swr";
 import { CityPicker } from "@/components/city-select";
 import { Notice } from "@/components/notice";
 import { ProfileAvatarEditor } from "@/components/profile/profile-avatar-editor";
-import { errorMessage } from "@/lib/errors";
+import { ApiError, errorMessage } from "@/lib/errors";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import {
   GENDER_OPTIONS,
-  HAND_OPTIONS,
-  SIDE_OPTIONS,
-  SKILL_OPTIONS,
   toProfilePayload,
   type Profile,
 } from "@/lib/profile";
 
 const PROFILE_KEY = proxyPath("profile");
 
-function parseOptional(value: string): number | null {
-  return value === "" ? null : Number(value);
-}
-
-export function ProfileForm() {
+export function ProfileForm({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void } = {}) {
   const { data: profile, error, isLoading } = useSWR<Profile>(PROFILE_KEY, apiFetcher);
 
   const [draft, setDraft] = useState<Profile | null>(null);
@@ -44,6 +37,8 @@ export function ProfileForm() {
   // وضعیت «تغییرات ذخیره‌نشده»: مقایسه‌ی بار ارسالی پیش‌نویس با آخرین نسخه‌ی ذخیره‌شده
   const isDirty = Boolean(draft && baseline && JSON.stringify(toProfilePayload(draft)) !== JSON.stringify(toProfilePayload(baseline)));
 
+  useEffect(() => { onDirtyChange?.(isDirty); return () => onDirtyChange?.(false); }, [isDirty, onDirtyChange]);
+
   // هشدار پیش از ترک صفحه وقتی تغییراتی ذخیره نشده است
   useEffect(() => {
     if (!isDirty) return;
@@ -63,7 +58,7 @@ export function ProfileForm() {
   }
 
   if (isLoading || (!draft && !error)) return <p className="muted">در حال دریافت اطلاعات…</p>;
-  if (error || !draft) return <Notice tone="error">{errorMessage(error)}</Notice>;
+  if (error || !draft) return <Notice tone="error">{errorMessage(error)} <button type="button" className="btn btn-ghost" onClick={() => void mutate(PROFILE_KEY)}>تلاش دوباره</button></Notice>;
 
   const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setDraft((current) => (current ? { ...current, [key]: value } : current));
 
@@ -89,7 +84,12 @@ export function ProfileForm() {
     const savedDraft = draft;
     const savedProvinceId = provinceId;
     try {
-      await apiMutate("profile", toProfilePayload(draft), "PUT");
+      await apiMutate("profile", toProfilePayload(draft, {
+        skillLevel: profile!.skillLevel,
+        dominantHand: profile!.dominantHand,
+        preferredSide: profile!.preferredSide,
+      }), "PUT");
+      await mutate(proxyPath("profile/overview"));
       // نسخه‌ی ذخیره‌شده مبنا قرار می‌گیرد تا وضعیت «ذخیره‌نشده» پس از ذخیره‌ی موفق پاک شود؛
       // اگر SWR نسخه‌ی تازه را برنگرداند یا خطا داد، خودِ فرم ذخیره‌شده مبنا می‌شود
       const fresh = await mutate(PROFILE_KEY).catch(() => undefined);
@@ -101,7 +101,8 @@ export function ProfileForm() {
       }
       setFeedback({ tone: "success", text: "اطلاعات پروفایل ذخیره شد." });
     } catch (saveError) {
-      setFeedback({ tone: "error", text: errorMessage(saveError) });
+      const fields = saveError instanceof ApiError ? Object.values(saveError.details ?? {}).flat().filter((message) => /[\u0600-\u06ff]/.test(message)).join(" ") : "";
+      setFeedback({ tone: "error", text: [errorMessage(saveError), fields].filter(Boolean).join(" ") });
     } finally {
       setIsSaving(false);
     }
@@ -149,27 +150,7 @@ export function ProfileForm() {
             {GENDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
-        <div className="field">
-          <label htmlFor="pf-skill">سطح بازی</label>
-          <select id="pf-skill" value={draft.skillLevel ?? ""} onChange={(e) => set("skillLevel", parseOptional(e.target.value))}>
-            <option value="">انتخاب نشده</option>
-            {SKILL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="pf-hand">دست غالب</label>
-          <select id="pf-hand" value={draft.dominantHand ?? ""} onChange={(e) => set("dominantHand", parseOptional(e.target.value))}>
-            <option value="">انتخاب نشده</option>
-            {HAND_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="pf-side">سمت بازی</label>
-          <select id="pf-side" value={draft.preferredSide ?? ""} onChange={(e) => set("preferredSide", parseOptional(e.target.value))}>
-            <option value="">انتخاب نشده</option>
-            {SIDE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </div>
+
         <div className="form-span-full">
           <CityPicker
             idPrefix="pf"
@@ -186,7 +167,7 @@ export function ProfileForm() {
         </div>
       </div>
 
-      <div className="row">
+      <div className="row hub-edit-actions">
         <button type="submit" className="btn btn-primary" disabled={isSaving}>{isSaving ? "در حال ذخیره…" : "ذخیره تغییرات"}</button>
         <button type="button" className="btn btn-ghost" onClick={resetDraft} disabled={isSaving || !isDirty}>بازنشانی</button>
         <span role="status" aria-live="polite" className={isDirty ? "muted small" : undefined}>

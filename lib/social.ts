@@ -50,9 +50,9 @@ export type SocialProfile = {
   isFollowing: boolean;
   isFollowedBy: boolean;
   joinedAt: string | null;
-  followersCount: number;
-  followingCount: number;
-  postsCount: number;
+  followersCount: number | null;
+  followingCount: number | null;
+  postsCount: number | null;
 };
 
 // FollowStatusDto — پاسخ GET social/profiles/{id}/follow/status

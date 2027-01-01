@@ -4,6 +4,11 @@ export const NETWORK_ERROR_MESSAGE = "ارتباط با سرور برقرار ن
 
 // پیام‌های فارسی پشتیبان بر اساس کد خطای بک‌اند ({ title, code }) وقتی title در دسترس نباشد
 const CODE_MESSAGES: Record<string, string> = {
+  USERNAME_TAKEN: "این نام کاربری قبلاً انتخاب شده است.",
+  INVALID_SPORT: "ورزش انتخاب‌شده معتبر نیست.",
+  INVALID_SPORT_ATTRIBUTE: "ویژگی انتخاب‌شده برای این ورزش معتبر نیست.",
+  INVALID_SKILL_LEVEL: "سطح مهارت انتخاب‌شده معتبر نیست.",
+  INVALID_SPORTS: "ورزش‌ها باید معتبر، غیرتکراری و حداکثر ۵۰ مورد باشند.",
   FORBIDDEN: "شما به انجام این کار دسترسی ندارید.",
   VALIDATION_ERROR: "اطلاعات واردشده معتبر نیست. فیلدها را بررسی کنید.",
   INVALID_QUIET_HOURS: "شروع و پایان ساعات سکوت را هر دو وارد کنید.",
@@ -54,16 +59,20 @@ const CODE_MESSAGES: Record<string, string> = {
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
+  readonly details?: Record<string, string[]>;
+  readonly traceId?: string;
 
-  constructor(status: number, message: string, code?: string) {
+  constructor(status: number, message: string, code?: string, details?: Record<string, string[]>, traceId?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.details = details;
+    this.traceId = traceId;
   }
 }
 
-type ProblemBody = { title?: string; code?: string };
+type ProblemBody = { title?: string; code?: string; traceId?: string; details?: Record<string, string[]> };
 
 function statusFallback(status: number): string {
   if (status === 401) return "برای ادامه ابتدا وارد حساب خود شوید.";
@@ -77,8 +86,9 @@ function statusFallback(status: number): string {
 export async function readApiError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => null)) as ProblemBody | null;
   const code = body?.code;
-  const message = body?.title || (code ? CODE_MESSAGES[code] : undefined) || statusFallback(response.status);
-  return new ApiError(response.status, message, code);
+  const message = body?.title && /[\u0600-\u06ff]/.test(body.title) ? body.title : (code ? CODE_MESSAGES[code] : undefined) || statusFallback(response.status);
+  const details = body?.details && typeof body.details === "object" ? Object.fromEntries(Object.entries(body.details).filter(([, messages]) => Array.isArray(messages) && messages.every((message) => typeof message === "string"))) : undefined;
+  return new ApiError(response.status, message, code, details, body?.traceId);
 }
 
 export function errorCode(error: unknown): string | undefined {

@@ -19,6 +19,7 @@ type PlayerSocialSectionProps = {
 // بخش اجتماعی پروفایل: پیگیری و خوراک پست‌ها فقط برای بازدیدکننده‌ی واردشده
 // مهمان هیچ درخواست social نمی‌زند (بدون 401) و فقط آمار عمومی را می‌بیند
 export function PlayerSocialSection({ profileId, viewerProfileId, social }: PlayerSocialSectionProps) {
+  if (viewerProfileId && !social) return <p className="muted">اطلاعات اجتماعی در دسترس نیست؛ ممکن است پروفایل خصوصی باشد یا سرویس موقتاً پاسخ ندهد.</p>;
   if (!viewerProfileId || !social) {
     return (
       <p className="muted small">
@@ -28,7 +29,7 @@ export function PlayerSocialSection({ profileId, viewerProfileId, social }: Play
   }
 
   const isOwner = viewerProfileId === profileId;
-  const locked = social.isPrivate && !social.isFollowing && !isOwner;
+  const locked = social.isPrivate && social.followersCount == null;
   const postsKey = proxyPath(socialPostsPath(profileId, 1));
 
   function onPostCreated() {
@@ -40,7 +41,7 @@ export function PlayerSocialSection({ profileId, viewerProfileId, social }: Play
       {!isOwner ? <FollowControls profileId={profileId} initial={{ isFollowing: social.isFollowing, hasPendingRequest: false }} /> : null}
 
       {locked ? (
-        <p className="muted">این پروفایل خصوصی است؛ پس از تأیید درخواست پیگیری، پست‌ها دیده می‌شود.</p>
+        <section className="hub-message" aria-label="پروفایل خصوصی"><p>این پروفایل خصوصی است؛ پس از تأیید درخواست پیگیری، پست‌ها دیده می‌شود.</p><dl><div><dt>دنبال‌کنندگان</dt><dd>—</dd></div><div><dt>دنبال‌شوندگان</dt><dd>—</dd></div><div><dt>پست‌ها</dt><dd>—</dd></div></dl></section>
       ) : (
         <>
           {isOwner ? <PostComposer onCreated={onPostCreated} /> : null}

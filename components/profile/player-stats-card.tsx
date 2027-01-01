@@ -1,49 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import useSWR from "swr";
-import { Notice } from "@/components/notice";
-import { errorMessage } from "@/lib/errors";
-import { apiFetcher, proxyPath } from "@/lib/fetcher";
-import { formatCount, formatDateTime, parseApiDateTime } from "@/lib/format";
-import type { PlayerStats } from "@/lib/profile";
-import "./profile.css";
+import { apiFetcher } from "@/lib/fetcher";
+import { statsKey, type HubStats } from "@/lib/profile-hub";
+import { formatCount, formatDateTime as formatDateTimeValue, parseApiDateTime } from "@/lib/format";
+const formatDateTime = (value: string) => formatDateTimeValue(parseApiDateTime(value));
+import { HubError, HubSkeleton } from "./hub-sections";
 
-export function PlayerStatsCard() {
-  const { data, error, isLoading } = useSWR<PlayerStats>(proxyPath("profile/stats"), apiFetcher);
-
-  if (isLoading) return <p className="muted">در حال دریافت آمار…</p>;
-  if (error) return <Notice tone="error">{errorMessage(error)}</Notice>;
-  if (!data) return null;
-
-  const streakText = data.streak === 0 ? "—" : data.streak > 0 ? `${formatCount(data.streak)} برد پیاپی` : `${formatCount(-data.streak)} باخت پیاپی`;
-
-  return (
-    <section className="panel stack" aria-labelledby="stats-title">
-      <h2 id="stats-title" className="h3">مچ‌های من</h2>
-      <p className="muted small">آمار فقط از بازی‌هایی ساخته می‌شود که سازنده‌ی بازی نتیجه‌شان را ثبت کرده است.</p>
-
-      <div className="stats-grid">
-        <div className="stat"><span className="stat-value">{formatCount(data.played)}</span><span className="stat-label">بازی ثبت‌شده</span></div>
-        <div className="stat"><span className="stat-value stat-win">{formatCount(data.wins)}</span><span className="stat-label">برد</span></div>
-        <div className="stat"><span className="stat-value stat-loss">{formatCount(data.losses)}</span><span className="stat-label">باخت</span></div>
-        <div className="stat"><span className="stat-value">{formatCount(Math.round(data.winRate))}٪</span><span className="stat-label">درصد برد</span></div>
-      </div>
-      <p className="small">روند اخیر: <strong>{streakText}</strong></p>
-
-      {data.recent.length === 0 ? (
-        <p className="muted">هنوز نتیجه‌ای برای شما ثبت نشده است.</p>
-      ) : (
-        <ul className="result-list">
-          {data.recent.map((result) => (
-            <li key={result.matchId} className="result-row">
-              <span className={`badge ${result.won ? "badge-success" : "badge-danger"}`}>{result.won ? "برد" : "باخت"}</span>
-              <span className="result-title">{result.title ?? `بازی ${formatCount(result.matchId)}`}</span>
-              <span className="result-score tabular" dir="ltr">{result.score}</span>
-              <span className="muted small">{formatDateTime(parseApiDateTime(result.playedAt))}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+export function PlayerStatsCard({ sportId = "" }: { sportId?: string }) {
+  const { data, error, isLoading, mutate } = useSWR<HubStats>(statsKey(sportId), apiFetcher);
+  if (isLoading) return <HubSkeleton />;
+  if (error || !data) return <HubError error={error} retry={() => void mutate()} />;
+  const winRate = data.played === 0 || data.winRate == null ? "—" : `${new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(data.winRate)}٪`;
+  return <section className="profile-stats"><div className="hub-stats-grid"><div><strong>{formatCount(data.played)}</strong><span>بازی‌ها</span></div><div><strong>{winRate}</strong><span>درصد برد</span></div><div><strong>{formatCount(Math.abs(data.streak))}</strong><span>{data.streak < 0 ? "باخت پیاپی" : "برد پیاپی"}</span></div></div>
+    <h3>نتایج اخیر</h3>{!data.recent.length ? <p className="muted">هنوز نتیجه‌ای ثبت نشده است.</p> : <div className="hub-list">{data.recent.map((result) => <Link className="hub-row-card" href={`/matches/${result.matchId}`} key={result.matchId}><strong>{result.title || `بازی ${formatCount(result.matchId)}`}</strong><span>{formatDateTime(result.playedAt)}</span><span>{result.won ? "برد" : "باخت"}</span>{result.score && <span dir="ltr">{result.score}</span>}</Link>)}</div>}
+  </section>;
 }

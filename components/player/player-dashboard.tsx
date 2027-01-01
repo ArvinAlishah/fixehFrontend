@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { Notice } from "../notice";
 import { PlayerBookingCard } from "./player-booking-card";
 import { ApiError, errorMessage } from "@/lib/errors";
-import { apiFetcher, proxyPath } from "@/lib/fetcher";
+import { bookingsKey, fetchBookings } from "@/lib/profile-hub";
 import { formatDateTime, formatPrice, parseApiDateTime } from "@/lib/format";
 import { BookingStatus, UPCOMING_BOOKING_STATUSES } from "@/lib/labels";
 import type { Booking } from "@/lib/types";
@@ -60,12 +60,12 @@ type PlayerBookingsState = {
   isReady: boolean;
 };
 
-// کلید SWR همان bookings/mine مشترک است؛ هیچ جای دیگری دوباره آن را fetch نمی‌کند.
 export function usePlayerBookings(): PlayerBookingsState {
-  const { data, error, isLoading } = useSWR<Booking[]>(proxyPath("bookings/mine"), apiFetcher);
+  const { data, error, isLoading } = useSWR(bookingsKey(), fetchBookings);
+  const items = data?.items;
 
   const stats = useMemo(() => {
-    const bookings = data ?? [];
+    const bookings = items ?? [];
     const now = new Date();
 
     const upcoming = bookings
@@ -91,7 +91,7 @@ export function usePlayerBookings(): PlayerBookingsState {
   }, [data]);
 
   return {
-    bookings: data ?? [],
+    bookings: items ?? [],
     stats,
     error,
     isLoading,

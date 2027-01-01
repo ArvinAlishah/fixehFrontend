@@ -40,6 +40,14 @@ export const notificationsKeys = {
   preferences: proxyPath("notifications/preferences"),
 };
 
+export const SOCIAL_NOTIFICATION_LABELS: Record<number, string> = {
+  14: "پیگیری جدید",
+  15: "درخواست پیگیری",
+  16: "پذیرش درخواست پیگیری",
+  17: "پسندیدن پست",
+  18: "نظر جدید روی پست",
+};
+
 export function isNotificationsKey(key: unknown): boolean {
   return typeof key === "string" && key.startsWith(proxyPath("notifications"));
 }
