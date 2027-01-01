@@ -154,7 +154,7 @@ export function CourtBookingPanel({ court, initialDate, initialTime }: CourtBook
         <span>{selected ? `${formatJalaliDate(date)} · ${timeRange}` : "هزینه هر ساعت"}</span>
       </div>
       {added ? (
-        <Link href="/orders" className="fxc-bar-btn">تکمیل رزرو</Link>
+        <Link href="/cart" className="fxc-bar-btn">تکمیل رزرو</Link>
       ) : (
         <button
           type="button"
