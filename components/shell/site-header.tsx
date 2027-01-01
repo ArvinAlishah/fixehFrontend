@@ -309,7 +309,7 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
             {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
           </button>
 
-          <Link href="/orders" className="fxh-icon-btn fxh-cart-btn" aria-label="سبد رزرو" title="سبد رزرو">
+          <Link href="/cart" className="fxh-icon-btn fxh-cart-btn" aria-label="سبد رزرو" title="سبد رزرو">
             <ShoppingCartIcon size={18} />
             {cartCount > 0 ? (
               <span className="fxh-cart-badge" aria-hidden="true">
@@ -449,7 +449,7 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
 
           <div className="fxh-sheet-divider" aria-hidden="true" />
 
-          <Link href="/orders" className="fxh-sheet-nav-link" onClick={() => setSheetOpen(false)}>
+          <Link href="/cart" className="fxh-sheet-nav-link" onClick={() => setSheetOpen(false)}>
             <ShoppingCartIcon size={18} />
             <span>سبد رزرو{cartCount > 0 ? ` (${cartLabel})` : ""}</span>
           </Link>

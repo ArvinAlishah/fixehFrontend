@@ -364,7 +364,7 @@ export function ClubBooth({ storefront, date, initialSummary, initialReviews }: 
                   {addedProductId === product.id ? (
                     <p className="fcb-added" role="status">
                       به سبد خرید اضافه شد ·{" "}
-                      <Link href="/orders">مشاهده سبد ←</Link>
+                      <Link href="/cart">مشاهده سبد ←</Link>
                     </p>
                   ) : null}
                 </div>
