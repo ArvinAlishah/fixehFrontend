@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import useSWR, { mutate } from "swr";
 import { CityPicker } from "@/components/city-select";
 import { Notice } from "@/components/notice";
@@ -26,6 +27,7 @@ export function ProfileForm() {
   const { data: profile, error, isLoading } = useSWR<Profile>(PROFILE_KEY, apiFetcher);
 
   const [draft, setDraft] = useState<Profile | null>(null);
+  const [baseline, setBaseline] = useState<Profile | null>(null);
   const [provinceId, setProvinceId] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
@@ -34,9 +36,31 @@ export function ProfileForm() {
   useEffect(() => {
     if (profile && !draft) {
       setDraft(profile);
+      setBaseline(profile);
       setProvinceId(profile.provinceId);
     }
   }, [profile, draft]);
+
+  // وضعیت «تغییرات ذخیره‌نشده»: مقایسه‌ی بار ارسالی پیش‌نویس با آخرین نسخه‌ی ذخیره‌شده
+  const isDirty = Boolean(draft && baseline && JSON.stringify(toProfilePayload(draft)) !== JSON.stringify(toProfilePayload(baseline)));
+
+  // هشدار پیش از ترک صفحه وقتی تغییراتی ذخیره نشده است
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
+
+  function resetDraft() {
+    if (!baseline) return;
+    setDraft(baseline);
+    setProvinceId(baseline.provinceId);
+    setFeedback(null);
+  }
 
   if (isLoading || (!draft && !error)) return <p className="muted">در حال دریافت اطلاعات…</p>;
   if (error || !draft) return <Notice tone="error">{errorMessage(error)}</Notice>;
@@ -56,11 +80,25 @@ export function ProfileForm() {
       setFeedback({ tone: "error", text: "شهر را انتخاب کنید." });
       return;
     }
+    if (draft.email && !/^\S+@\S+\.\S+$/.test(draft.email.trim())) {
+      setFeedback({ tone: "error", text: "ایمیل واردشده معتبر نیست." });
+      return;
+    }
 
     setIsSaving(true);
+    const savedDraft = draft;
+    const savedProvinceId = provinceId;
     try {
       await apiMutate("profile", toProfilePayload(draft), "PUT");
-      await mutate(PROFILE_KEY);
+      // نسخه‌ی ذخیره‌شده مبنا قرار می‌گیرد تا وضعیت «ذخیره‌نشده» پس از ذخیره‌ی موفق پاک شود؛
+      // اگر SWR نسخه‌ی تازه را برنگرداند یا خطا داد، خودِ فرم ذخیره‌شده مبنا می‌شود
+      const fresh = await mutate(PROFILE_KEY).catch(() => undefined);
+      setBaseline(fresh ?? savedDraft);
+      // ورودی‌ها هنگام ذخیره غیرفعال نیستند؛ ویرایش همزمان کاربر با پاسخ سرور بازنویسی نمی‌شود
+      if (fresh) {
+        setDraft((current) => (current === savedDraft ? fresh : current));
+        setProvinceId((current) => (current === savedProvinceId ? fresh.provinceId : current));
+      }
       setFeedback({ tone: "success", text: "اطلاعات پروفایل ذخیره شد." });
     } catch (saveError) {
       setFeedback({ tone: "error", text: errorMessage(saveError) });
@@ -71,7 +109,14 @@ export function ProfileForm() {
 
   return (
     <form className="panel form-stack" onSubmit={handleSubmit} noValidate>
-      <h2 className="h3">اطلاعات و عکس پروفایل</h2>
+      <div className="profile-form-head">
+        <h2 className="h3">اطلاعات و عکس پروفایل</h2>
+        {profile?.playerProfileId ? (
+          <Link href={`/players/${profile.playerProfileId}`} className="profile-public-link">
+            مشاهده پروفایل عمومی
+          </Link>
+        ) : null}
+      </div>
       {feedback ? <Notice tone={feedback.tone}>{feedback.text}</Notice> : null}
 
       <ProfileAvatarEditor
@@ -143,6 +188,10 @@ export function ProfileForm() {
 
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={isSaving}>{isSaving ? "در حال ذخیره…" : "ذخیره تغییرات"}</button>
+        <button type="button" className="btn btn-ghost" onClick={resetDraft} disabled={isSaving || !isDirty}>بازنشانی</button>
+        <span role="status" aria-live="polite" className={isDirty ? "muted small" : undefined}>
+          {isDirty ? "تغییرات ذخیره‌نشده دارید." : ""}
+        </span>
       </div>
     </form>
   );
