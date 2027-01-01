@@ -4,7 +4,8 @@ import { OWNER_ROLE } from "@/lib/owner";
 export type IconName =
   | "home" | "homeFilled" | "grid" | "plus" | "court" | "calendar" | "wallet" | "users" | "store" | "activity"
   | "shield" | "user" | "login" | "logout" | "menu" | "close" | "sun" | "moon"
-  | "bell" | "trophy" | "bag" | "help" | "headset" | "globe" | "check" | "clock" | "send" | "whistle" | "cart" | "bolt";
+  | "bell" | "trophy" | "bag" | "help" | "headset" | "globe" | "check" | "clock" | "send" | "whistle" | "cart" | "bolt"
+  | "heart" | "star" | "message";
 
 export type NavItem = {
   href: string;

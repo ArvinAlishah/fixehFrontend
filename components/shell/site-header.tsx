@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { useCartCount, useServerCartCount } from "@/lib/cart";
+import { cartPreviewKey, fetchCartPreview, useCartCount, type CartPreview } from "@/lib/cart";
 import { apiFetcher, proxyPath } from "@/lib/fetcher";
 import { toPersianDigits } from "@/lib/jalali";
 import type { Profile } from "@/lib/profile";
@@ -24,6 +24,8 @@ import {
   UserIcon,
   ZapIcon,
 } from "@/components/home/fixeh-home-icons";
+import { CartPopover } from "./cart-popover";
+import { NotificationPopover } from "./notification-popover";
 
 type SiteHeaderProps = {
   isSignedIn: boolean;
@@ -71,12 +73,17 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
   const isDark = useIsDark();
   const isMobile = useIsMobile();
   const localCartCount = useCartCount();
-  const serverCartCount = useServerCartCount(isSignedIn);
-  const cartCount = localCartCount + serverCartCount;
+  const cartPreview = useSWR<CartPreview>(
+    isSignedIn ? cartPreviewKey : null,
+    fetchCartPreview,
+    { revalidateOnFocus: false, shouldRetryOnError: false },
+  );
+  const cartCount = isSignedIn ? (cartPreview.data?.itemCount ?? 0) : localCartCount;
   const [moreOpen, setMoreOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
+  const [openPopover, setOpenPopover] = useState<"notifications" | "cart" | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -95,6 +102,7 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
     setSheetOpen(false);
     setAccountOpen(false);
     setAccountSheetOpen(false);
+    setOpenPopover(null);
     setAccountError(null);
   }, [pathname]);
 
@@ -152,10 +160,19 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
     setAccountSheetOpen(false);
   }, []);
 
+  const togglePopover = useCallback((popover: "notifications" | "cart") => {
+    setMoreOpen(false);
+    setSheetOpen(false);
+    setAccountOpen(false);
+    setAccountSheetOpen(false);
+    setOpenPopover((current) => (current === popover ? null : popover));
+  }, []);
+
   const handleAccountClick = useCallback(() => {
     setAccountError(null);
     setMoreOpen(false);
     setSheetOpen(false);
+    setOpenPopover(null);
     if (isMobile) {
       setAccountOpen(false);
       setAccountSheetOpen(true);
@@ -277,7 +294,10 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
               aria-haspopup="menu"
               aria-expanded={moreOpen}
               aria-controls="fxh-more-menu"
-              onClick={() => setMoreOpen((open) => !open)}
+              onClick={() => {
+                setOpenPopover(null);
+                setMoreOpen((open) => !open);
+              }}
             >
               <span>بیشتر</span>
               <ChevronDownIcon size={18} className={moreOpen ? "fxh-chevron-open" : undefined} />
@@ -309,14 +329,20 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
             {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
           </button>
 
-          <Link href="/cart" className="fxh-icon-btn fxh-cart-btn" aria-label="سبد رزرو" title="سبد رزرو">
-            <ShoppingCartIcon size={18} />
-            {cartCount > 0 ? (
-              <span className="fxh-cart-badge" aria-hidden="true">
-                {cartLabel}
-              </span>
-            ) : null}
-          </Link>
+          <NotificationPopover
+            isSignedIn={isSignedIn}
+            open={openPopover === "notifications"}
+            onToggle={() => togglePopover("notifications")}
+            onClose={() => setOpenPopover(null)}
+          />
+
+          <CartPopover
+            isSignedIn={isSignedIn}
+            count={cartCount}
+            open={openPopover === "cart"}
+            onToggle={() => togglePopover("cart")}
+            onClose={() => setOpenPopover(null)}
+          />
 
           {isSignedIn ? (
             <div className="fxh-account" ref={accountRef}>
@@ -385,7 +411,10 @@ export function SiteHeader({ isSignedIn, onOpenFixsho, isFixshoOpen = false }: S
             className="fxh-mobile-more"
             aria-haspopup="dialog"
             aria-expanded={sheetOpen}
-            onClick={() => setSheetOpen(true)}
+            onClick={() => {
+              setOpenPopover(null);
+              setSheetOpen(true);
+            }}
           >
             بیشتر
           </button>

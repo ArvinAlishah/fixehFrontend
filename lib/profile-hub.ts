@@ -16,8 +16,64 @@ export type HubStats = Omit<PlayerStats, "winRate"> & { winRate: number | null }
 export type ProfileMatch = { id: number; title: string | null; status: number; startAt: string | null; sportId: number | null };
 export type ProfileActivity = { id: number; tournamentId: number; tournamentName: string; teamName: string; status: "PendingPartner" | "Registered" | "Withdrawn" | "Rejected"; createdAt: string };
 
+export type ProfileSummary = {
+  profileId: number;
+  userId: number;
+  displayName: string;
+  username: string | null;
+  city: string | null;
+  avatarUrl: string | null;
+  isPrivate: boolean;
+  bookingsCount: number;
+  activitiesCount: number;
+  friendsCount: number;
+};
+
 export const hubContracts = { overview: true, sportsPreferences: true, sportsSchema: true, sportFilter: true, matchHistory: true, activities: true } as const;
 export const overviewKey = proxyPath("profile/overview");
+export const summaryKey = proxyPath("profile/summary");
+
+function parseProfileSummary(value: unknown): ProfileSummary {
+  if (!value || typeof value !== "object") throw new ApiError(502, "پاسخ خلاصه پروفایل معتبر نیست.");
+  const record = value as Record<string, unknown>;
+  const profileId = typeof record.profileId === "number" && Number.isFinite(record.profileId) ? record.profileId : null;
+  const userId = typeof record.userId === "number" && Number.isFinite(record.userId) ? record.userId : null;
+  if (profileId === null || userId === null || typeof record.displayName !== "string" || typeof record.isPrivate !== "boolean") {
+    throw new ApiError(502, "پاسخ خلاصه پروفایل معتبر نیست.");
+  }
+  const count = (key: "bookingsCount" | "activitiesCount" | "friendsCount") => {
+    const raw = record[key];
+    if (typeof raw !== "number" || !Number.isFinite(raw)) throw new ApiError(502, "پاسخ خلاصه پروفایل معتبر نیست.");
+    return raw;
+  };
+  const nullableString = (key: "username" | "city" | "avatarUrl") => {
+    const raw = record[key];
+    return typeof raw === "string" ? raw : null;
+  };
+  return {
+    profileId,
+    userId,
+    displayName: record.displayName,
+    username: nullableString("username"),
+    city: nullableString("city"),
+    avatarUrl: nullableString("avatarUrl"),
+    isPrivate: record.isPrivate,
+    bookingsCount: count("bookingsCount"),
+    activitiesCount: count("activitiesCount"),
+    friendsCount: count("friendsCount"),
+  };
+}
+
+export async function fetchProfileSummary(key = summaryKey): Promise<ProfileSummary | null> {
+  try {
+    return parseProfileSummary(await apiFetcher<unknown>(key));
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.code?.toUpperCase() === "PROFILE_NOT_FOUND")) {
+      return null;
+    }
+    throw error;
+  }
+}
 export const sportsKey = proxyPath("profile/sports");
 export const sportsSchemaKey = proxyPath("sports/schema");
 export const ACTIVITY_STATUS: Record<ProfileActivity["status"], string> = { PendingPartner: "در انتظار هم‌تیمی", Registered: "ثبت‌نام‌شده", Withdrawn: "انصراف‌داده", Rejected: "ردشده" };

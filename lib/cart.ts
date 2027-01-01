@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { readApiError } from "./errors";
-import { proxyPath } from "./fetcher";
+import { ApiError, readApiError } from "./errors";
+import { apiFetcher, proxyPath } from "./fetcher";
 
 const STORAGE_KEY = "fixeh-cart";
 const WARNINGS_KEY = "fixeh-cart-merge-warnings";
@@ -664,6 +664,69 @@ export type ServerCart = {
   items: CartItem[];
   warnings: string[];
 };
+
+export type CartPreviewItemKind = "Slot" | "Product";
+
+export type CartPreviewItem = {
+  id: number;
+  kind: CartPreviewItemKind;
+  title: string;
+  thumbnailUrl: string | null;
+  clubName: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+};
+
+export type CartPreview = {
+  itemCount: number;
+  subtotalAmount: number;
+  items: CartPreviewItem[];
+};
+
+export const cartPreviewKey = proxyPath("cart/preview");
+
+function parseCartPreview(value: unknown): CartPreview {
+  const invalid = () => new ApiError(502, "پاسخ پیش‌نمایش سبد خرید معتبر نیست.");
+  if (!value || typeof value !== "object") throw invalid();
+  const record = value as Record<string, unknown>;
+  if (typeof record.itemCount !== "number" || !Number.isFinite(record.itemCount) || typeof record.subtotalAmount !== "number" || !Number.isFinite(record.subtotalAmount) || !Array.isArray(record.items)) {
+    throw invalid();
+  }
+  const nullableString = (value: unknown) => (typeof value === "string" ? value : null);
+  const items: CartPreviewItem[] = record.items.map((raw) => {
+    if (!raw || typeof raw !== "object") throw invalid();
+    const item = raw as Record<string, unknown>;
+    const kind = item.kind === "Slot" || item.kind === "Product" ? item.kind : null;
+    if (kind === null || typeof item.id !== "number" || !Number.isFinite(item.id) || typeof item.title !== "string") {
+      throw invalid();
+    }
+    const numberField = (key: "quantity" | "unitPrice" | "totalPrice") => {
+      const rawValue = item[key];
+      if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) throw invalid();
+      return rawValue;
+    };
+    return {
+      id: item.id,
+      kind,
+      title: item.title,
+      thumbnailUrl: nullableString(item.thumbnailUrl),
+      clubName: nullableString(item.clubName),
+      startTime: nullableString(item.startTime),
+      endTime: nullableString(item.endTime),
+      quantity: numberField("quantity"),
+      unitPrice: numberField("unitPrice"),
+      totalPrice: numberField("totalPrice"),
+    };
+  });
+  return { itemCount: record.itemCount, subtotalAmount: record.subtotalAmount, items };
+}
+
+export async function fetchCartPreview(key: string): Promise<CartPreview> {
+  return parseCartPreview(await apiFetcher<unknown>(key));
+}
 
 export async function fetchServerCart(): Promise<ServerCart> {
   const response = await fetch(proxyPath("cart"), { headers: { Accept: "application/json" }, cache: "no-store" });
