@@ -4,10 +4,12 @@ import { cookies } from "next/headers";
 import { BlockButton } from "@/components/friends/block-button";
 import { ShareProfileButton } from "@/components/player/share-profile-button";
 import { PlayerStatsCard } from "@/components/profile/player-stats-card";
+import { PlayerSocialSection } from "@/components/social/player-social-section";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { fetchPublic, forwardToApi } from "@/lib/api";
 import { AUTH_COOKIE_NAME } from "@/lib/config";
 import { SKILL_OPTIONS, type Profile } from "@/lib/profile";
+import type { SocialProfile } from "@/lib/social";
 import { isSignedIn } from "@/lib/session";
 import "@/components/player/player-public.css";
 
@@ -49,6 +51,20 @@ async function resolveViewer(playerProfileId: number): Promise<ViewerState> {
   }
 }
 
+// داده‌ی اجتماعی پروفایلِ بازدیدشده (PublicProfileDto)؛ فقط برای بازدیدکننده‌ی واردشده و به‌صورت fail-closed
+async function resolveSocial(viewedProfileId: number, viewerProfileId: number, sessionToken: string): Promise<SocialProfile | null> {
+  const response = await forwardToApi(`social/profiles/${viewedProfileId}`, {
+    cache: "no-store",
+    headers: { Cookie: `${AUTH_COOKIE_NAME}=${sessionToken}` },
+  });
+  if (!response.ok) return null;
+  try {
+    return (await response.json()) as SocialProfile;
+  } catch {
+    return null;
+  }
+}
+
 export default async function PlayerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   // شناسه‌ی نامعتبر (غیر عددی) صفحه‌ی 404 تمیز می‌گیرد
@@ -76,6 +92,31 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const viewer = await resolveViewer(player.playerProfileId);
   const isOwner = viewer.isOwner;
   const level = skillLabel(player.skillLevel);
+
+  // داده‌ی اجتماعی فقط برای بازدیدکننده‌ی واردشده خوانده می‌شود؛ مهمان بدون هیچ درخواست social
+  let socialForViewer: SocialProfile | null = null;
+  let viewerProfileId: number | null = null;
+  if (await isSignedIn()) {
+    const sessionToken = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
+    if (sessionToken) {
+      const meResponse = await forwardToApi("social/me", {
+        cache: "no-store",
+        headers: { Cookie: `${AUTH_COOKIE_NAME}=${sessionToken}` },
+      });
+      if (meResponse.ok) {
+        try {
+          const me = (await meResponse.json()) as SocialProfile;
+          viewerProfileId = me.profileId;
+          socialForViewer =
+            me.profileId === player.playerProfileId
+              ? me
+              : await resolveSocial(player.playerProfileId, me.profileId, sessionToken);
+        } catch {
+          socialForViewer = null;
+        }
+      }
+    }
+  }
 
   return (
     <div className="container narrow">
@@ -128,6 +169,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
             <PlayerStatsCard />
           </section>
         ) : null}
+
+        <section aria-label="پست‌ها و پیگیری" className="player-public-social">
+          <PlayerSocialSection profileId={player.playerProfileId} viewerProfileId={viewerProfileId} social={socialForViewer} />
+        </section>
 
         <footer className="player-public-footer small muted">
           {viewer.canBlock ? <BlockButton playerProfileId={player.playerProfileId} /> : null}

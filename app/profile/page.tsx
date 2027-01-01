@@ -5,6 +5,7 @@ import { PasswordChangeForm } from "@/components/profile/password-change-form";
 import { PlayerStatsCard } from "@/components/profile/player-stats-card";
 import { LogoutButton } from "@/components/logout-button";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { SocialSettingsForm } from "@/components/profile/social-settings-form";
 import { ServicesHub } from "@/components/shell/services-hub";
 import { SERVICES_NAV } from "@/components/shell/nav-config";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -45,6 +46,7 @@ export default async function ProfilePage() {
         <ProfileForm />
         <div className="stack-xl">
           <PlayerStatsCard />
+          <SocialSettingsForm />
           <PasswordChangeForm />
           <CoachProfileCard />
           <section className="card profile-theme-card" aria-labelledby="theme-setting-title">
