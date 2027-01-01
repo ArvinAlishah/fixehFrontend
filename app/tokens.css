@@ -74,6 +74,7 @@ body.light-theme {
   --warning-soft: rgba(180, 83, 9, .10);
   --danger: var(--status-alert-dot);
   --danger-soft: rgba(220, 38, 38, .10);
+  --danger-text: var(--status-alert-dot);
   --info: var(--text-secondary);
   --info-soft: var(--bg-pill-muted);
   --star: #D97706;
@@ -186,6 +187,8 @@ html.dark {
   --warning-soft: rgba(245, 158, 11, .14);
   --danger: var(--status-alert-dot);
   --danger-soft: rgba(239, 68, 68, .14);
+  /* #EF4444 روی سطوح تیره زیر 4.5:1 است؛ قرمز روشن‌تر برای متن */
+  --danger-text: #F87171;
   --info: var(--text-secondary);
   --info-soft: var(--bg-pill-muted);
   --star: #F59E0B;

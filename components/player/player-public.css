@@ -108,3 +108,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .player-public, .player-public * { transition: none; animation: none; } }
+
+/* بخش اجتماعی پروفایل (فقط توکن‌های سیستم طراحی) */
+.social-post { display: flex; flex-direction: column; gap: 0.625rem; }
+.social-post-head { display: flex; align-items: center; gap: 0.625rem; }
+.social-post-head > div { display: flex; flex-direction: column; min-width: 0; }
+.social-post-author { font-weight: 600; color: var(--text-primary); }
+.social-post-caption { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.social-post-image { width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline); }
+.social-post-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.social-post-actions .liked { color: var(--danger-text); }
+.follow-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.follow-row { display: flex; align-items: center; gap: 0.625rem; color: var(--text-primary); text-decoration: none; min-width: 0; }
+.follow-row:focus-visible { outline: 2px solid var(--cta-primary-bg); outline-offset: 2px; }
+.follow-name { overflow-wrap: anywhere; }
+.comment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; }
+.comment-row { display: flex; align-items: flex-start; gap: 0.5rem; }
+.comment-body { min-width: 0; flex: 1; }
+.comment-body p { margin: 0.125rem 0; overflow-wrap: anywhere; }
+.comment-author { font-weight: 600; font-size: 0.875rem; color: var(--text-primary); }
+.comment-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
