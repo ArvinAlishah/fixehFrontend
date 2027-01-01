@@ -29,9 +29,10 @@ export async function getSessionRole(): Promise<string | null> {
   }
 }
 
-// کوکی فقط روی HTTPS واقعی Secure است (پروکسی x-forwarded-proto یا پروتکل خود درخواست)؛
-// روی HTTP ساده (پیش‌نمایش/تست داخلی) Secure نمی‌شود وگرنه مرورگر کوکی را دور می‌ریزد و ورود کار نمی‌کند.
+// در Production کوکی همیشه Secure است (حتی اگر پروکسی x-forwarded-proto را نرسانده باشد)؛
+// استثنای صریح فقط برای توسعه‌ی محلی روی HTTP است تا ورود روی localhost/IP داخلی کار کند.
 function isSecureRequest(request: Request | undefined): boolean {
+  if (process.env.NODE_ENV === "production") return true;
   if (!request) return false;
   const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
   const protocol = forwarded || new URL(request.url).protocol.replace(":", "").toLowerCase();

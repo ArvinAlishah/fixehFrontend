@@ -26,20 +26,12 @@ async function postAuth(url: string, body: unknown): Promise<AuthClientResponse>
 }
 
 export function LoginForm({ nextPath }: LoginFormProps) {
+  const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [pendingRoles, setPendingRoles] = useState<PendingRoleSelection | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // ورودی‌ها کنترل‌نشده‌اند: اگر کاربر قبل از hydration تایپ کند، مقدارش پاک نمی‌شود.
-  function readCredentials(form: HTMLFormElement) {
-    const mobile = form.elements.namedItem("mobile");
-    const password = form.elements.namedItem("password");
-    return {
-      mobile: mobile instanceof HTMLInputElement ? mobile.value : "",
-      password: password instanceof HTMLInputElement ? password.value : "",
-    };
-  }
 
   async function finishSignIn(role?: string | null) {
     try {
@@ -51,8 +43,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
     window.location.replace(postAuthPath(nextPath, role));
   }
 
-  function validateCredentials(form: HTMLFormElement): boolean {
-    const { mobile, password } = readCredentials(form);
+  function validateCredentials(): boolean {
     const nextErrors: LoginFieldErrors = {
       mobile: validateMobile(mobile) ?? undefined,
       password: validatePassword(password) ?? undefined,
@@ -64,11 +55,9 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   async function handleCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    const form = event.currentTarget;
-    if (!validateCredentials(form)) return;
+    if (!validateCredentials()) return;
     setIsSubmitting(true);
     try {
-      const { mobile, password } = readCredentials(form);
       const result = await postAuth("/api/auth/login", { mobile, password });
       if (result.requiresRoleSelection && result.ticket) {
         setPendingRoles({ ticket: result.ticket, roles: result.roles });
@@ -149,16 +138,14 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           required
           aria-invalid={fieldErrors.mobile ? true : undefined}
           aria-describedby={fieldErrors.mobile ? "login-mobile-error" : undefined}
-          onChange={() => {
+          value={mobile}
+          onChange={(event) => {
+            setMobile(event.target.value);
             if (fieldErrors.mobile) setFieldErrors((prev) => ({ ...prev, mobile: undefined }));
           }}
-          onBlur={(event) => {
-            const value = event.currentTarget.value;
-            setFieldErrors((prev) => ({
-              ...prev,
-              mobile: validateMobile(value) ?? undefined,
-            }));
-          }}
+          onBlur={() =>
+            setFieldErrors((prev) => ({ ...prev, mobile: validateMobile(mobile) ?? undefined }))
+          }
         />
         {fieldErrors.mobile ? (
           <span id="login-mobile-error" className="field-error" role="alert">
@@ -177,16 +164,17 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           required
           aria-invalid={fieldErrors.password ? true : undefined}
           aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
-          onChange={() => {
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value);
             if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
           }}
-          onBlur={(event) => {
-            const value = event.currentTarget.value;
+          onBlur={() =>
             setFieldErrors((prev) => ({
               ...prev,
-              password: validatePassword(value) ?? undefined,
-            }));
-          }}
+              password: validatePassword(password) ?? undefined,
+            }))
+          }
         />
         {fieldErrors.password ? (
           <span id="login-password-error" className="field-error" role="alert">
