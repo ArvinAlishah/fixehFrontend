@@ -35,3 +35,10 @@
 .uploader-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
 .uploader-avatar-actions { display: grid; gap: 8px; }
 .uploader-avatar-actions .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* بنر تک‌عکس با نسبت عریض ۱۶:۹ */
+.uploader-banner-preview {
+  width: min(100%, 560px); aspect-ratio: 16 / 9; overflow: hidden; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--surface-muted); color: var(--muted);
+}
+.uploader-banner-preview img { width: 100%; height: 100%; display: block; object-fit: cover; }

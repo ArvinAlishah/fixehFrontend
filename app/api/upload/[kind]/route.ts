@@ -5,7 +5,7 @@ import { getSessionToken } from "@/lib/session";
 
 // آپلود عکس از مرورگر به بک‌اند. بدنه‌ی multipart است، پس از پروکسی عمومی (که JSON می‌خواند) جداست.
 // توکن فقط سمت سرور به درخواست اضافه می‌شود و به مرورگر نمی‌رسد.
-const KINDS = new Set(["avatar", "avatars", "icon", "icons", "listing", "club", "court", "product", "slide"]);
+const KINDS = new Set(["avatar", "avatars", "icon", "icons", "listing", "club", "court", "product", "slide", "tournament"]);
 const AVATAR_KINDS = new Set(["avatar", "avatars"]);
 const ICON_KINDS = new Set(["icon", "icons"]);
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;

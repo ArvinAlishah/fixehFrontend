@@ -1,0 +1,64 @@
+From ed55bd92dd86ed568aade78b660fcc6b2c8a11d5 Mon Sep 17 00:00:00 2001
+From: Fixeh Contract Fixes <dev@fixeh.local>
+Date: Thu, 17 Dec 2026 10:04:51 +0000
+Subject: [PATCH 5/5] Add solution file for root-level build and test
+
+---
+ PadelClub.sln | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 48 insertions(+)
+ create mode 100644 PadelClub.sln
+
+diff --git a/PadelClub.sln b/PadelClub.sln
+new file mode 100644
+index 0000000..a9b5e34
+--- /dev/null
++++ b/PadelClub.sln
+@@ -0,0 +1,48 @@
++﻿
++Microsoft Visual Studio Solution File, Format Version 12.00
++# Visual Studio Version 17
++VisualStudioVersion = 17.0.31903.59
++MinimumVisualStudioVersion = 10.0.40219.1
++Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PadelClub", "PadelClub\PadelClub.csproj", "{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}"
++EndProject
++Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PadelClub.Tests", "PadelClub.Tests\PadelClub.Tests.csproj", "{8737931D-37C8-4E88-AC2B-A875F816356A}"
++EndProject
++Global
++	GlobalSection(SolutionConfigurationPlatforms) = preSolution
++		Debug|Any CPU = Debug|Any CPU
++		Debug|x64 = Debug|x64
++		Debug|x86 = Debug|x86
++		Release|Any CPU = Release|Any CPU
++		Release|x64 = Release|x64
++		Release|x86 = Release|x86
++	EndGlobalSection
++	GlobalSection(ProjectConfigurationPlatforms) = postSolution
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Debug|x64.ActiveCfg = Debug|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Debug|x64.Build.0 = Debug|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Debug|x86.ActiveCfg = Debug|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Debug|x86.Build.0 = Debug|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Release|Any CPU.Build.0 = Release|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Release|x64.ActiveCfg = Release|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Release|x64.Build.0 = Release|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Release|x86.ActiveCfg = Release|Any CPU
++		{26A6CEDF-55EF-4CBC-B8F5-0C34F41902E6}.Release|x86.Build.0 = Release|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Debug|x64.ActiveCfg = Debug|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Debug|x64.Build.0 = Debug|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Debug|x86.ActiveCfg = Debug|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Debug|x86.Build.0 = Debug|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Release|Any CPU.Build.0 = Release|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Release|x64.ActiveCfg = Release|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Release|x64.Build.0 = Release|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Release|x86.ActiveCfg = Release|Any CPU
++		{8737931D-37C8-4E88-AC2B-A875F816356A}.Release|x86.Build.0 = Release|Any CPU
++	EndGlobalSection
++	GlobalSection(SolutionProperties) = preSolution
++		HideSolutionNode = FALSE
++	EndGlobalSection
++EndGlobal

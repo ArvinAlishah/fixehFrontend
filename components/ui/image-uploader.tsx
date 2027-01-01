@@ -5,7 +5,7 @@ import { readApiError } from "@/lib/errors";
 import { formatCount, resolveMediaUrl } from "@/lib/format";
 import "./image-uploader.css";
 
-export type UploadKind = "avatar" | "club" | "court" | "product" | "listing" | "slide";
+export type UploadKind = "avatar" | "club" | "court" | "product" | "listing" | "slide" | "tournament";
 
 type ImageUploaderProps = {
   kind: UploadKind;
@@ -15,7 +15,7 @@ type ImageUploaderProps = {
   max: number;
   onChange: (urls: string[]) => void;
   /** تک‌عکس گرد برای آواتار */
-  variant?: "gallery" | "avatar";
+  variant?: "gallery" | "avatar" | "banner";
   /** حرف اول نام برای آواتار خالی */
   fallbackInitial?: string;
 };
@@ -50,7 +50,7 @@ export function ImageUploader({ kind, idPrefix, label, value, max, onChange, var
   const [errors, setErrors] = useState<string[]>([]);
   const [isOver, setIsOver] = useState(false);
 
-  const single = variant === "avatar";
+  const single = variant === "avatar" || variant === "banner";
   const remaining = max - value.length;
   const isFull = !single && remaining <= 0;
 
@@ -129,7 +129,7 @@ export function ImageUploader({ kind, idPrefix, label, value, max, onChange, var
     </ul>
   ) : null;
 
-  if (single) {
+  if (variant === "avatar") {
     const current = value[0] ? resolveMediaUrl(value[0]) : null;
     return (
       <div className="uploader">
@@ -148,6 +148,35 @@ export function ImageUploader({ kind, idPrefix, label, value, max, onChange, var
             </div>
             <span className="muted small">JPG، PNG یا WebP تا ۵ مگابایت.</span>
           </div>
+        </div>
+        {errorList}
+      </div>
+    );
+  }
+
+  if (variant === "banner") {
+    const current = value[0] ? resolveMediaUrl(value[0]) : null;
+    return (
+      <div className="uploader">
+        <span className="legend">{label}</span>
+        <div className="uploader-banner-preview">
+          {current ? (
+            <img src={current} alt="پیش‌نمایش بنر تورنمنت" />
+          ) : (
+            <span>بنری انتخاب نشده است</span>
+          )}
+        </div>
+        {picker}
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <label htmlFor={inputId} className="btn btn-ghost" aria-disabled={pending > 0}>
+            {pending > 0 ? "در حال بارگذاری…" : current ? "تعویض بنر" : "انتخاب بنر از دستگاه"}
+          </label>
+          {current ? (
+            <button type="button" className="btn btn-danger" onClick={() => onChange([])} disabled={pending > 0}>
+              حذف بنر
+            </button>
+          ) : null}
+          <span className="muted small">JPG، PNG یا WebP تا ۵ مگابایت · نسبت پیشنهادی ۱۶:۹</span>
         </div>
         {errorList}
       </div>

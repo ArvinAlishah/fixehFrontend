@@ -1,0 +1,36 @@
+.state-block {
+  width: 100%;
+}
+
+.state-description {
+  max-width: 52ch;
+  margin-inline: auto;
+}
+
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.state-skeleton {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.state-skeleton-cards {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.state-skeleton-row {
+  min-height: 72px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+
+.state-skeleton-cards .state-skeleton-row {
+  min-height: 180px;
+  border-radius: var(--radius);
+}

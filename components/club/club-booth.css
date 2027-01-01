@@ -625,7 +625,10 @@
 .fcb-lightbox-close { display: block; min-width: 72px; min-height: 44px; margin-bottom: 12px; border: 0; border-radius: 12px; background: #fff; color: #0a0a0c; font: inherit; cursor: pointer; }
 
 .fcb-tour { display: flex; border: 1px solid var(--border-hairline); border-radius: 16px; overflow: hidden; }
-.fcb-tour-cover { flex: 0 0 300px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 20px; background: var(--cta-primary-bg); color: var(--cta-primary-fg); text-decoration: none; }
+.fcb-tour-cover { position: relative; isolation: isolate; flex: 0 0 300px; min-height: 190px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 20px; overflow: hidden; background: var(--cta-primary-bg); color: var(--cta-primary-fg); text-decoration: none; }
+.fcb-tour-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(0 0 0 / .78), rgb(0 0 0 / .34)); }
+.fcb-tour-cover-image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; display: block; object-fit: cover; }
+.fcb-tour-cover-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .fcb-tour-cover h3 { margin: 0; color: inherit; font-size: 22px; font-weight: 800; }
 .fcb-tour-badge { padding: 3px 10px; border-radius: 999px; background: var(--bg-surface); color: var(--text-primary); font-size: 11px; }
 .fcb-tour-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; }
@@ -651,7 +654,7 @@
   .fcb-header-buttons .fcb-btn { flex: 1; }
   .fcb-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .fcb-tour { flex-direction: column; }
-  .fcb-tour-cover { flex-basis: auto; min-height: 130px; padding: 14px; }
+  .fcb-tour-cover { flex-basis: auto; min-height: 170px; padding: 14px; }
   .fcb-tour-cover h3 { font-size: 18px; }
   .fcb-tour-body { padding: 14px; }
   .fcb-tour-actions .fcb-btn { flex: 1; }

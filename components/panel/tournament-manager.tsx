@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { Notice } from "@/components/notice";
 import { JalaliDateTimePicker } from "@/components/ui/jalali-date-picker";
 import { TomanInput } from "@/components/ui/toman-input";
+import { ImageUploader } from "@/components/ui/image-uploader";
 import { TournamentStatusBadge } from "@/components/tournaments/tournament-badges";
 import { apiFetcher, apiMutate, proxyPath } from "@/lib/fetcher";
 import { scrollToTop } from "@/lib/scroll";
@@ -259,15 +260,22 @@ function TournamentForm({
           </select>
         </div>
         <div className="field">
-          <label htmlFor="tournament-form-banner">آدرس تصویر بنر (اختیاری)</label>
-          <input id="tournament-form-banner" type="url" maxLength={1000} dir="ltr" value={form.bannerUrl}
-            onChange={(event) => update("bannerUrl", event.target.value)} placeholder="https://…" />
-        </div>
-        <div className="field">
           <label htmlFor="tournament-form-prize">جوایز (اختیاری)</label>
           <input id="tournament-form-prize" maxLength={1000} value={form.prizeDescription}
             onChange={(event) => update("prizeDescription", event.target.value)} placeholder="مثلاً جام قهرمانی + ۵ میلیون تومان" />
         </div>
+      </div>
+
+      <div className="form-span-full">
+        <ImageUploader
+          kind="tournament"
+          idPrefix="tournament-banner"
+          label="تصویر بنر تورنمنت (اختیاری)"
+          value={form.bannerUrl ? [form.bannerUrl] : []}
+          max={1}
+          variant="banner"
+          onChange={(urls) => update("bannerUrl", urls[0] ?? "")}
+        />
       </div>
 
       <div className="field">

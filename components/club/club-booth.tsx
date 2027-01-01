@@ -409,15 +409,29 @@ export function ClubBooth({ storefront, date, initialSummary, initialReviews }: 
               {tournaments.map((tournament) => {
                 const left = Math.max(0, tournament.maxTeams - tournament.teamsCount);
                 const filled = tournament.maxTeams > 0 ? Math.min(1, tournament.teamsCount / tournament.maxTeams) : 0;
+                const registrationOpen = tournament.status === 2 && left > 0;
+                const statusLabel = tournament.status === 4
+                  ? "در حال برگزاری"
+                  : tournament.status === 5
+                    ? "پایان‌یافته"
+                    : tournament.status === 3
+                      ? "ثبت‌نام بسته"
+                      : tournament.status === 2
+                        ? left > 0 ? "ثبت‌نام باز" : "تکمیل ظرفیت"
+                        : "جزئیات تورنمنت";
                 const href = `/tournaments/${tournament.id}`;
+                const banner = resolveMediaUrl(tournament.bannerUrl);
                 return (
                   <article key={tournament.id} className="fcb-tour">
                     <Link href={href} className="fcb-tour-cover">
-                      <span className="fcb-tour-badge">{left > 0 ? "ظرفیت باز" : "تکمیل ظرفیت"}</span>
-                      <h3>{tournament.title}</h3>
-                      <span>
-                        {tournament.startDate ? formatJalaliDate(tournament.startDate.slice(0, 10)) : ""}
-                        {tournament.endDate ? ` تا ${formatJalaliDate(tournament.endDate.slice(0, 10))}` : ""}
+                      {banner ? <img className="fcb-tour-cover-image" src={banner} alt="" loading="lazy" /> : null}
+                      <span className="fcb-tour-cover-content">
+                        <span className="fcb-tour-badge">{statusLabel}</span>
+                        <h3>{tournament.title}</h3>
+                        <span>
+                          {tournament.startDate ? formatJalaliDate(tournament.startDate.slice(0, 10)) : ""}
+                          {tournament.endDate ? ` تا ${formatJalaliDate(tournament.endDate.slice(0, 10))}` : ""}
+                        </span>
                       </span>
                     </Link>
                     <div className="fcb-tour-body">
@@ -428,7 +442,7 @@ export function ClubBooth({ storefront, date, initialSummary, initialReviews }: 
                       </dl>
                       <div className="fcb-progress" aria-hidden="true"><span style={{ width: `${filled * 100}%` }} /></div>
                       <div className="fcb-tour-actions">
-                        {left > 0 ? <Link href={href} className="fcb-btn is-primary">ثبت‌نام تیم ←</Link> : null}
+                        {registrationOpen ? <Link href={href} className="fcb-btn is-primary">ثبت‌نام تیم ←</Link> : null}
                         <Link href={href} className="fcb-btn">مشاهده جزئیات</Link>
                       </div>
                     </div>

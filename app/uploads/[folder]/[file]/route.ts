@@ -12,6 +12,7 @@ const FOLDERS = new Set([
   "Listings",
   "Products",
   "Slides",
+  "TournamentBanners",
 ]);
 const FILE_PATTERN = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(jpg|jpeg|png|webp|svg)$/i;
 const CONTENT_TYPES: Record<string, string> = {
