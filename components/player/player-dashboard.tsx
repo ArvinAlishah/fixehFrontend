@@ -5,8 +5,6 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { Notice } from "../notice";
 import { PlayerBookingCard } from "./player-booking-card";
-import { PlayerKpiCard } from "./player-kpi-card";
-import { PlayerNextSession } from "./player-next-session";
 import { ApiError, errorMessage } from "@/lib/errors";
 import { apiFetcher, proxyPath } from "@/lib/fetcher";
 import { formatDateTime, formatPrice, parseApiDateTime } from "@/lib/format";
@@ -47,9 +45,24 @@ function matchesFilter(booking: Booking, filter: HistoryFilter) {
   }
 }
 
-export function PlayerDashboard() {
+type PlayerBookingsState = {
+  bookings: Booking[];
+  stats: {
+    total: number;
+    monthCount: number;
+    nextBooking: Booking | null;
+    pendingCount: number;
+    pendingAmount: number;
+  };
+  error: unknown;
+  isLoading: boolean;
+  isSessionExpired: boolean;
+  isReady: boolean;
+};
+
+// کلید SWR همان bookings/mine مشترک است؛ هیچ جای دیگری دوباره آن را fetch نمی‌کند.
+export function usePlayerBookings(): PlayerBookingsState {
   const { data, error, isLoading } = useSWR<Booking[]>(proxyPath("bookings/mine"), apiFetcher);
-  const [filter, setFilter] = useState<HistoryFilter>("all");
 
   const stats = useMemo(() => {
     const bookings = data ?? [];
@@ -77,12 +90,23 @@ export function PlayerDashboard() {
     };
   }, [data]);
 
-  const visibleBookings = (data ?? []).filter((booking) => matchesFilter(booking, filter));
-  const isSessionExpired = error instanceof ApiError && error.status === 401;
-  const isReady = !isLoading && !error;
+  return {
+    bookings: data ?? [],
+    stats,
+    error,
+    isLoading,
+    isSessionExpired: error instanceof ApiError && error.status === 401,
+    isReady: !isLoading && !error,
+  };
+}
+
+export function PlayerBookingsSection({ state }: { state: PlayerBookingsState }) {
+  const [filter, setFilter] = useState<HistoryFilter>("all");
+  const { bookings, error, isLoading, isSessionExpired, isReady } = state;
+  const visibleBookings = bookings.filter((booking) => matchesFilter(booking, filter));
 
   return (
-    <div className="player-dashboard">
+    <section className="player-history" aria-labelledby="player-history-heading">
       {isSessionExpired ? (
         <Notice tone="error">
           نشست شما پایان یافته است. <Link href="/login?next=/dashboard">دوباره وارد شوید</Link>
@@ -91,35 +115,27 @@ export function PlayerDashboard() {
         <Notice tone="error">{errorMessage(error)}</Notice>
       ) : null}
 
-      <section className="player-kpis" aria-label="خلاصه وضعیت بازیکن">
-        <PlayerKpiCard
-          label="بازی‌های این ماه"
-          value={`${stats.monthCount.toLocaleString("fa-IR")} بازی`}
-          hint="رزروهای فعال و انجام‌شده"
-          icon="activity"
-          tone="primary"
-        />
-        <PlayerKpiCard
-          label="سانس بعدی"
-          value={stats.nextBooking ? formatDateTime(parseApiDateTime(stats.nextBooking.startTime)) : "ثبت نشده"}
-          hint={stats.nextBooking ? stats.nextBooking.clubName : "هنوز رزروی ندارید"}
-          icon="clock"
-          tone="info"
-        />
-        <PlayerKpiCard
-          label="در انتظار پرداخت"
-          value={formatPrice(stats.pendingAmount)}
-          hint={`${stats.pendingCount.toLocaleString("fa-IR")} رزرو نیازمند پرداخت`}
-          icon="wallet"
-          tone="warning"
-        />
-        <PlayerKpiCard
-          label="کل رزروها"
-          value={stats.total.toLocaleString("fa-IR")}
-          hint="از ابتدای حضور در فیکسه"
-          icon="users"
-        />
-      </section>
+      <div className="player-history-head">
+        <div className="stack-sm">
+          <h2 id="player-history-heading" className="h4">
+            تاریخچه رزروها
+          </h2>
+          <p className="small muted">وضعیت پرداخت، جزئیات و لغو رزروهای خود را ببینید.</p>
+        </div>
+        <div className="tabs" role="group" aria-label="فیلتر تاریخچه رزروها">
+          {HISTORY_FILTERS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className="tab"
+              aria-pressed={filter === item.value}
+              onClick={() => setFilter(item.value)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {isLoading ? (
         <p className="muted" role="status">
@@ -127,47 +143,21 @@ export function PlayerDashboard() {
         </p>
       ) : null}
 
-      {isReady ? <PlayerNextSession booking={stats.nextBooking} /> : null}
-
-      <section className="player-history" aria-labelledby="player-history-heading">
-        <div className="player-history-head">
-          <div className="stack-sm">
-            <h2 id="player-history-heading" className="h4">
-              تاریخچه رزروها
-            </h2>
-            <p className="small muted">وضعیت پرداخت، جزئیات و لغو رزروهای خود را ببینید.</p>
-          </div>
-          <div className="tabs" role="group" aria-label="فیلتر تاریخچه رزروها">
-            {HISTORY_FILTERS.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                className="tab"
-                aria-pressed={filter === item.value}
-                onClick={() => setFilter(item.value)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+      {isReady && visibleBookings.length === 0 ? (
+        <div className="empty-state">
+          <p className="muted">رزروی در این فیلتر وجود ندارد.</p>
         </div>
+      ) : null}
 
-        {isReady && visibleBookings.length === 0 ? (
-          <div className="empty-state">
-            <p className="muted">رزروی در این فیلتر وجود ندارد.</p>
-          </div>
-        ) : null}
-
-        {visibleBookings.length > 0 ? (
-          <ul className="player-list">
-            {visibleBookings.map((booking) => (
-              <li key={booking.id}>
-                <PlayerBookingCard booking={booking} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
-    </div>
+      {visibleBookings.length > 0 ? (
+        <ul className="player-list">
+          {visibleBookings.map((booking) => (
+            <li key={booking.id}>
+              <PlayerBookingCard booking={booking} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

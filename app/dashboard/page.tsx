@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PlayerDashboard } from "@/components/player/player-dashboard";
+import { DashboardTabs } from "@/components/player/dashboard-tabs";
 import { isSignedIn } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default async function DashboardPage() {
         <h1>پیشخوان کاربری</h1>
         <p className="muted">خلاصه رزروها، سانس پیش‌رو و وضعیت پرداخت‌های خود را از همین صفحه ببینید.</p>
       </header>
-      <PlayerDashboard />
+      <DashboardTabs />
     </div>
   );
 }
